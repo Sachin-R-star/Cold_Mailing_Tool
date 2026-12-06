@@ -423,7 +423,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         </div>
 
         <div
-          className="card sticky-card"
+          className="card"
           style={{ overflow: 'hidden' }}
         >
           <div
