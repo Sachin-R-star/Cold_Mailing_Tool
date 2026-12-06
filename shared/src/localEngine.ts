@@ -33,13 +33,34 @@ const ECOSYSTEMS: string[][] = [
   ['sarvam ai', 'ai4bharat', 'alma'],
 ];
 
+export function matchesYearBand(year: number | undefined, band: string | undefined): boolean {
+  if (!band || band === 'All') return true;
+  if (!year) return false;
+  if (band === '2023+') return year >= 2023;
+  if (band === '2020-2022') return year >= 2020 && year <= 2022;
+  if (band === 'pre-2020') return year < 2020;
+  return true;
+}
+
 export function filterLocalStartups(filters: {
   sector?: string;
   stage?: string;
   city?: string;
+  companySize?: string;
+  establishedYearBand?: string;
   q?: string;
+  extraStartups?: StartupFounderRecord[];
 }): StartupFounderRecord[] {
-  return INDIAN_STARTUPS.filter((r) => {
+  const seen = new Set<string>();
+  const combined: StartupFounderRecord[] = [];
+  for (const item of [...INDIAN_STARTUPS, ...(filters.extraStartups ?? [])]) {
+    const key = item.id || item.domain;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    combined.push(item);
+  }
+
+  return combined.filter((r) => {
     if (filters.sector && filters.sector !== 'All' && r.sector !== (filters.sector as StartupSector)) {
       return false;
     }
@@ -47,6 +68,12 @@ export function filterLocalStartups(filters: {
       return false;
     }
     if (filters.city && filters.city !== 'All' && r.city.toLowerCase() !== filters.city.toLowerCase()) {
+      return false;
+    }
+    if (filters.companySize && filters.companySize !== 'All' && r.companySize !== filters.companySize) {
+      return false;
+    }
+    if (!matchesYearBand(r.establishedYear, filters.establishedYearBand)) {
       return false;
     }
     if (filters.q) {
@@ -57,6 +84,8 @@ export function filterLocalStartups(filters: {
         r.oneLiner,
         r.city,
         r.sector,
+        r.companySize ?? '',
+        r.establishedYear ? String(r.establishedYear) : '',
         ...r.education,
         ...r.pastCompanies,
         ...r.skillsAndFocus,
@@ -69,8 +98,14 @@ export function filterLocalStartups(filters: {
   });
 }
 
-export function getLocalFounderById(id: string): StartupFounderRecord | undefined {
-  return INDIAN_STARTUPS.find((item) => item.id === id);
+export function getLocalFounderById(
+  id: string,
+  extraStartups: StartupFounderRecord[] = [],
+): StartupFounderRecord | undefined {
+  return (
+    INDIAN_STARTUPS.find((item) => item.id === id) ??
+    extraStartups.find((item) => item.id === id)
+  );
 }
 
 export function rankFoundersLocally(

@@ -8,10 +8,11 @@ import { generatePersonalizedDraftWithOptionalAI } from './emailWriter.service.j
 export const emailWriterRouter = Router();
 
 emailWriterRouter.post('/draft', async (req, res) => {
-  const { founderId, angle, profile: bodyProfile } = req.body as {
+  const { founderId, angle, profile: bodyProfile, founder: bodyFounder } = req.body as {
     founderId?: string;
     angle?: EmailAngle;
     profile?: UserProfile;
+    founder?: import('@proofr/shared').StartupFounderRecord;
   };
 
   if (!founderId) {
@@ -25,7 +26,7 @@ emailWriterRouter.post('/draft', async (req, res) => {
     return;
   }
 
-  const founder = getFounderById(founderId);
+  const founder = getFounderById(founderId, bodyFounder ? [bodyFounder] : []);
   if (!founder) {
     res.status(404).json({ error: `Founder "${founderId}" not found.` });
     return;

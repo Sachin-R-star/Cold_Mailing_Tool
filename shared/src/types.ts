@@ -7,6 +7,10 @@
 
 export type StartupStage = 'Pre-Seed' | 'Seed' | 'Series A' | 'Series B' | 'Growth';
 
+export type CompanySizeBand = '1-10' | '11-50' | '51-200' | '201-500' | '500+';
+
+export type EstablishedYearBand = 'All' | '2023+' | '2020-2022' | 'pre-2020';
+
 export type StartupSector =
   | 'AI & Agents'
   | 'Developer Tools'
@@ -26,6 +30,9 @@ export interface StartupFounderRecord {
   city: string;
   sector: StartupSector;
   stage: StartupStage;
+  companySize?: CompanySizeBand;
+  establishedYear?: number;
+  sourceType?: 'curated' | 'ai_discovered';
   oneLiner: string;
   whyWorkHere: string;
   sourceNote: string;

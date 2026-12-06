@@ -32,6 +32,30 @@ function isServerUnavailableError(err: unknown): boolean {
 
 const PROFILE_STORAGE_KEY = 'founderreach_profile_v1';
 const OUTREACH_STORAGE_KEY = 'founderreach_outreach_v1';
+const DISCOVERED_STARTUPS_KEY = 'founderreach_discovered_startups_v1';
+
+export function getDiscoveredStartups(): StartupFounderRecord[] {
+  try {
+    const raw = localStorage.getItem(DISCOVERED_STARTUPS_KEY);
+    return raw ? (JSON.parse(raw) as StartupFounderRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addDiscoveredStartups(items: StartupFounderRecord[]): StartupFounderRecord[] {
+  const existing = getDiscoveredStartups();
+  const byDomain = new Map<string, StartupFounderRecord>();
+  for (const s of existing) byDomain.set(s.domain.toLowerCase(), s);
+  for (const s of items) byDomain.set(s.domain.toLowerCase(), s);
+  const merged = Array.from(byDomain.values());
+  try {
+    localStorage.setItem(DISCOVERED_STARTUPS_KEY, JSON.stringify(merged));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return merged;
+}
 
 export function getCachedProfile(): UserProfile | null {
   try {
@@ -167,11 +191,49 @@ export const api = {
       metadata: { totalCount: number; cities: string[]; sectors: string[]; stages: string[] };
     }>('/api/startups'),
 
-  getMatches: async (params?: { sector?: string; stage?: string; city?: string; q?: string }) => {
+  discoverStartupsWithGroq: async (params: {
+    query?: string;
+    sector?: string;
+    stage?: string;
+    city?: string;
+    companySize?: string;
+    establishedYearBand?: string;
+  }) => {
+    const existingDomains = [
+      ...filterLocalStartups({}).map((s) => s.domain),
+      ...getDiscoveredStartups().map((s) => s.domain),
+    ];
+    const res = await request<{
+      startups: StartupFounderRecord[];
+      source: 'groq' | 'local';
+      message: string;
+    }>(
+      '/api/startups/discover',
+      {
+        method: 'POST',
+        body: JSON.stringify({ ...params, existingDomains }),
+      },
+      15000,
+    );
+    if (res.startups.length > 0) {
+      addDiscoveredStartups(res.startups);
+    }
+    return res;
+  },
+
+  getMatches: async (params?: {
+    sector?: string;
+    stage?: string;
+    city?: string;
+    companySize?: string;
+    establishedYearBand?: string;
+    q?: string;
+  }) => {
     const cachedProfile = getCachedProfile();
+    const extraStartups = getDiscoveredStartups();
     if (cachedProfile) {
       // Pure deterministic matching: compute instantly in <1ms with zero network wait
-      const startups = filterLocalStartups(params ?? {});
+      const startups = filterLocalStartups({ ...(params ?? {}), extraStartups });
       return { matches: rankFoundersLocally(cachedProfile, startups), profile: cachedProfile };
     }
 
@@ -179,6 +241,12 @@ export const api = {
     if (params?.sector && params.sector !== 'All') search.set('sector', params.sector);
     if (params?.stage && params.stage !== 'All') search.set('stage', params.stage);
     if (params?.city && params.city !== 'All') search.set('city', params.city);
+    if (params?.companySize && params.companySize !== 'All') {
+      search.set('companySize', params.companySize);
+    }
+    if (params?.establishedYearBand && params.establishedYearBand !== 'All') {
+      search.set('establishedYearBand', params.establishedYearBand);
+    }
     if (params?.q) search.set('q', params.q);
     const qs = search.toString();
     return request<{ matches: FounderMatch[]; profile: UserProfile }>(
@@ -188,7 +256,7 @@ export const api = {
 
   getMatchByFounderId: async (founderId: string) => {
     const cachedProfile = getCachedProfile();
-    const localFounder = getLocalFounderById(founderId);
+    const localFounder = getLocalFounderById(founderId, getDiscoveredStartups());
     if (cachedProfile && localFounder) {
       return { match: scoreFounderLocally(cachedProfile, localFounder) };
     }
@@ -196,6 +264,7 @@ export const api = {
   },
 
   verifyFounderEmail: async (founderId: string) => {
+    const founder = getLocalFounderById(founderId, getDiscoveredStartups());
     try {
       return await request<{ verification: EmailVerificationResult }>(
         `/api/email-finder/${encodeURIComponent(founderId)}`,
@@ -203,7 +272,6 @@ export const api = {
         2200,
       );
     } catch {
-      const founder = getLocalFounderById(founderId);
       if (founder) {
         return { verification: buildLocalEmailVerification(founder) };
       }
@@ -213,15 +281,28 @@ export const api = {
 
   generateDraft: async (founderId: string, angle: EmailAngle) => {
     const cachedProfile = getCachedProfile();
-    const localFounder = getLocalFounderById(founderId);
-    if (cachedProfile && localFounder) {
-      const match = scoreFounderLocally(cachedProfile, localFounder);
-      return { draft: generateDraftLocally(cachedProfile, match, angle), match };
+    const localFounder = getLocalFounderById(founderId, getDiscoveredStartups());
+    try {
+      return await request<{ draft: GeneratedEmailDraft; match: FounderMatch }>(
+        '/api/email-writer/draft',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            founderId,
+            angle,
+            profile: cachedProfile ?? undefined,
+            founder: localFounder ?? undefined,
+          }),
+        },
+        7500,
+      );
+    } catch {
+      if (cachedProfile && localFounder) {
+        const match = scoreFounderLocally(cachedProfile, localFounder);
+        return { draft: generateDraftLocally(cachedProfile, match, angle), match };
+      }
+      throw new Error(`Failed to draft email for "${founderId}".`);
     }
-    return request<{ draft: GeneratedEmailDraft; match: FounderMatch }>('/api/email-writer/draft', {
-      method: 'POST',
-      body: JSON.stringify({ founderId, angle }),
-    });
   },
 
   listOutreach: () => request<{ records: OutreachRecord[] }>('/api/outreach'),
@@ -244,14 +325,18 @@ export const api = {
       setCachedOutreach(next);
       return res;
     } catch (err) {
-      const founder = getLocalFounderById(payload.founderId);
+      const founder = getLocalFounderById(payload.founderId, getDiscoveredStartups());
       if (!founder || !isServerUnavailableError(err)) {
         throw err;
       }
 
       if (!payload.saveAsDraftOnly) {
         const recipientDomain = payload.testRecipientEmail.split('@')[1]?.toLowerCase() ?? '';
-        const founderDomains = new Set(filterLocalStartups({}).map((s) => s.domain.toLowerCase()));
+        const founderDomains = new Set(
+          filterLocalStartups({ extraStartups: getDiscoveredStartups() }).map((s) =>
+            s.domain.toLowerCase(),
+          ),
+        );
         if (
           payload.testRecipientEmail.toLowerCase() === payload.targetInferredEmail.toLowerCase() ||
           founderDomains.has(recipientDomain)

@@ -1,5 +1,12 @@
 import { Router } from 'express';
-import type { StartupSector, StartupStage, UserProfile } from '@proofr/shared';
+import type {
+  CompanySizeBand,
+  EstablishedYearBand,
+  StartupFounderRecord,
+  StartupSector,
+  StartupStage,
+  UserProfile,
+} from '@proofr/shared';
 import { getSavedProfile } from '../../data/store.js';
 import { getFounderById, listStartups } from '../startups/startups.service.js';
 import { rankFoundersForUser, scoreFounder } from './matching.service.js';
@@ -10,13 +17,25 @@ function filterStartupsFromInput(input: {
   sector?: unknown;
   stage?: unknown;
   city?: unknown;
+  companySize?: unknown;
+  establishedYearBand?: unknown;
   q?: unknown;
+  extraStartups?: unknown;
 }) {
   return listStartups({
     sector: typeof input.sector === 'string' ? (input.sector as StartupSector) : undefined,
     stage: typeof input.stage === 'string' ? (input.stage as StartupStage) : undefined,
     city: typeof input.city === 'string' ? input.city : undefined,
+    companySize:
+      typeof input.companySize === 'string' ? (input.companySize as CompanySizeBand) : undefined,
+    establishedYearBand:
+      typeof input.establishedYearBand === 'string'
+        ? (input.establishedYearBand as EstablishedYearBand)
+        : undefined,
     query: typeof input.q === 'string' ? input.q : undefined,
+    extraStartups: Array.isArray(input.extraStartups)
+      ? (input.extraStartups as StartupFounderRecord[])
+      : undefined,
   });
 }
 
@@ -41,7 +60,10 @@ matchingRouter.post('/', async (req, res) => {
     sector?: string;
     stage?: string;
     city?: string;
+    companySize?: string;
+    establishedYearBand?: string;
     q?: string;
+    extraStartups?: StartupFounderRecord[];
   };
   const profile = body.profile ?? (await getSavedProfile());
   if (!profile) {
@@ -74,9 +96,12 @@ matchingRouter.get('/:founderId', async (req, res) => {
 });
 
 matchingRouter.post('/:founderId', async (req, res) => {
-  const body = req.body as { profile?: UserProfile };
+  const body = req.body as { profile?: UserProfile; founder?: StartupFounderRecord };
   const profile = body.profile ?? (await getSavedProfile());
-  const founder = getFounderById(req.params.founderId);
+  const founder = getFounderById(
+    req.params.founderId,
+    body.founder ? [body.founder] : [],
+  );
 
   if (!founder) {
     res.status(404).json({ error: `Founder "${req.params.founderId}" not found.` });
