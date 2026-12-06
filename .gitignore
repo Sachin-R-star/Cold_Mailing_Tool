@@ -1,0 +1,19 @@
+# Node / Build
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment & Secrets (never commit API keys or personal SMTP creds)
+.env
+.env.*
+!.env.example
+
+# Runtime local data (user state & outbox logs)
+server/runtime-data/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

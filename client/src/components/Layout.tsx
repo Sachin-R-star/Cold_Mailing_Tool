@@ -1,0 +1,159 @@
+import type { ReactNode } from 'react';
+import {
+  CheckCircle2,
+  ClipboardList,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  Users,
+} from 'lucide-react';
+
+export type AppStep = 'background' | 'matches' | 'profile' | 'review' | 'tracker';
+
+interface LayoutProps {
+  currentStep: AppStep;
+  onSelectStep: (step: AppStep) => void;
+  hasProfile: boolean;
+  hasSelectedFounder: boolean;
+  outreachCount: number;
+  children: ReactNode;
+}
+
+const STEPS: Array<{ id: AppStep; num: number; label: string; icon: typeof Sparkles }> = [
+  { id: 'background', num: 1, label: 'Add Background', icon: Sparkles },
+  { id: 'matches', num: 2, label: 'Find Founders', icon: Users },
+  { id: 'profile', num: 3, label: 'Founder Profile', icon: UserCheck },
+  { id: 'review', num: 4, label: 'Review & Send', icon: Mail },
+  { id: 'tracker', num: 5, label: 'Track Outreach', icon: ClipboardList },
+];
+
+export function Layout({
+  currentStep,
+  onSelectStep,
+  hasProfile,
+  hasSelectedFounder,
+  outreachCount,
+  children,
+}: LayoutProps) {
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <header
+        style={{
+          background: '#ffffff',
+          borderBottom: '1px solid var(--border)',
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+        }}
+      >
+        <div
+          className="container"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+            paddingTop: 14,
+            paddingBottom: 14,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: 'linear-gradient(135deg, #4f46e5, #059669)',
+                color: '#fff',
+                display: 'grid',
+                placeItems: 'center',
+                fontWeight: 800,
+                fontSize: 16,
+              }}
+            >
+              FR
+            </div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 16, letterSpacing: '-0.01em' }}>
+                FounderReach India
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                Personalized startup outreach · Inspired by Mapped
+              </div>
+            </div>
+          </div>
+
+          <div className="pill pill-emerald" title="Real founder emails are never dispatched in assignment mode">
+            <ShieldCheck size={14} />
+            Safe Mode: Test-Send Only
+          </div>
+        </div>
+
+        <nav
+          className="container"
+          aria-label="Outreach workflow"
+          style={{
+            display: 'flex',
+            gap: 8,
+            paddingBottom: 12,
+            overflowX: 'auto',
+          }}
+        >
+          {STEPS.map((step) => {
+            const Icon = step.icon;
+            const isActive = currentStep === step.id;
+            const disabled =
+              (step.id === 'matches' && !hasProfile) ||
+              ((step.id === 'profile' || step.id === 'review') && !hasSelectedFounder);
+
+            return (
+              <button
+                key={step.id}
+                type="button"
+                disabled={disabled}
+                onClick={() => onSelectStep(step.id)}
+                className="btn"
+                style={{
+                  padding: '7px 13px',
+                  fontSize: 13,
+                  borderRadius: 9,
+                  background: isActive ? 'var(--accent-soft)' : 'transparent',
+                  color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
+                  borderColor: isActive ? '#c7d2fe' : 'transparent',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <Icon size={15} />
+                <span>
+                  {step.num}. {step.label}
+                </span>
+                {step.id === 'tracker' && outreachCount > 0 && (
+                  <span
+                    style={{
+                      background: 'var(--accent)',
+                      color: '#fff',
+                      fontSize: 11,
+                      padding: '1px 7px',
+                      borderRadius: 999,
+                    }}
+                  >
+                    {outreachCount}
+                  </span>
+                )}
+                {step.id === 'background' && hasProfile && currentStep !== 'background' && (
+                  <CheckCircle2 size={14} color="var(--emerald)" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="container" style={{ flex: 1, paddingTop: 24, paddingBottom: 48 }}>
+        {children}
+      </main>
+    </div>
+  );
+}
