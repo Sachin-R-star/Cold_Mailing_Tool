@@ -155,44 +155,27 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="hero-banner">
-        <div style={{ flex: '1 1 480px' }}>
-          <span className="pill pill-warm" style={{ marginBottom: 12 }}>
-            India Startup Edition · 24 Curated Founders
-          </span>
-          <h1 className="page-title">Step 1 · Add your background</h1>
-          <p className="page-subtitle" style={{ maxWidth: 580 }}>
-            Upload a CV or share a few answers. We extract your real education, past companies,
-            skills, and interests to rank Indian startup founders you genuinely share context with.
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Add your background</h1>
+          <p className="page-subtitle">
+            Upload your CV or fill in your profile. We match you with 24 curated Indian startup
+            founders based on shared colleges, skills, and ecosystems.
           </p>
-          <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-accent-warm" onClick={loadSampleCandidate}>
-              <Sparkles size={15} />
-              Load Sample Candidate (1-Click Demo)
-            </button>
-          </div>
         </div>
 
-        <img
-          src="/images/hero-outreach.jpg"
-          alt="Connecting candidates with Indian startup founders"
-          style={{
-            width: 240,
-            height: 156,
-            objectFit: 'cover',
-            borderRadius: 12,
-            border: '1px solid var(--border)',
-            flexShrink: 0,
-          }}
-        />
+        <button type="button" className="btn btn-secondary" onClick={loadSampleCandidate}>
+          <Sparkles size={15} color="var(--accent)" />
+          Load Sample Candidate
+        </button>
       </div>
 
       {errorMsg && (
         <div
           className="card"
           style={{
-            padding: 16,
-            marginBottom: 24,
+            padding: 14,
+            marginBottom: 20,
             background: '#fef2f2',
             borderColor: '#fecaca',
             color: 'var(--danger)',
@@ -207,8 +190,8 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         <div
           className="card"
           style={{
-            padding: 16,
-            marginBottom: 24,
+            padding: 14,
+            marginBottom: 20,
             background: 'var(--emerald-soft)',
             borderColor: '#a7f3d0',
             color: 'var(--emerald)',
@@ -219,13 +202,40 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         </div>
       )}
 
-      <div className="grid-2">
-        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Your Profile & Answers</h2>
-            <label className="btn btn-secondary" style={{ height: 36, fontSize: 13, padding: '0 12px' }}>
-              <Upload size={14} />
-              {uploading ? 'Parsing...' : 'Upload CV (PDF / TXT)'}
+      <div className="grid-asymmetric">
+        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div>
+            <h2 className="section-heading" style={{ marginBottom: 12 }}>
+              1. Resume / CV Upload
+            </h2>
+            <label className="dropzone">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    background: '#ffffff',
+                    border: '1px solid var(--border)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  <Upload size={18} />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>
+                    {uploading ? 'Parsing CV...' : 'Upload PDF, TXT, or Markdown CV'}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    Parsed 100% locally — zero external API calls
+                  </div>
+                </div>
+              </div>
+              <span className="btn btn-secondary" style={{ height: 34, fontSize: 12 }}>
+                Choose File
+              </span>
               <input
                 type="file"
                 accept=".pdf,.txt,.md"
@@ -235,134 +245,146 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
             </label>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <label className="label" htmlFor="fullName">Full Name *</label>
-              <input
-                id="fullName"
-                className="input"
-                required
-                placeholder="e.g. Aarav Sharma"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="email">Your Test Email</label>
-              <input
-                id="email"
-                type="email"
-                className="input"
-                placeholder="you@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <label className="label" htmlFor="currentRole">Current Role / Student</label>
-              <input
-                id="currentRole"
-                className="input"
-                placeholder="e.g. Final-year B.Tech / SWE"
-                value={currentRole}
-                onChange={(e) => setCurrentRole(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="targetRole">Target Role *</label>
-              <input
-                id="targetRole"
-                className="input"
-                required
-                placeholder="e.g. Founding Full-Stack Engineer"
-                value={targetRole}
-                onChange={(e) => setTargetRole(e.target.value)}
-              />
-            </div>
-          </div>
+          <hr className="section-divider" />
 
           <div>
-            <label className="label" htmlFor="quickPitch">1-sentence highlight (something real you shipped)</label>
-            <input
-              id="quickPitch"
-              className="input"
-              placeholder="e.g. Built a real-time UPI reconciliation tool handling 50k rows/min"
-              value={quickPitch}
-              onChange={(e) => setQuickPitch(e.target.value)}
-            />
-          </div>
+            <h2 className="section-heading" style={{ marginBottom: 14 }}>
+              2. Basic Details & Goal
+            </h2>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div>
+                <label className="label" htmlFor="fullName">Full Name *</label>
+                <input
+                  id="fullName"
+                  className="input"
+                  required
+                  placeholder="e.g. Aarav Sharma"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="email">Your Test Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  className="input"
+                  placeholder="you@gmail.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="currentRole">Current Role / Student</label>
+                <input
+                  id="currentRole"
+                  className="input"
+                  placeholder="e.g. Final-year B.Tech / SWE"
+                  value={currentRole}
+                  onChange={(e) => setCurrentRole(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="targetRole">Target Role *</label>
+                <input
+                  id="targetRole"
+                  className="input"
+                  required
+                  placeholder="e.g. Founding Full-Stack Engineer"
+                  value={targetRole}
+                  onChange={(e) => setTargetRole(e.target.value)}
+                />
+              </div>
+            </div>
 
-          <div>
-            <span className="label">Preferred Startup Sectors</span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {SECTORS.map((sector) => {
-                const active = preferredSectors.includes(sector);
-                return (
-                  <button
-                    key={sector}
-                    type="button"
-                    onClick={() => toggleValue(preferredSectors, sector, setPreferredSectors)}
-                    className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    {sector}
-                  </button>
-                );
-              })}
+            <div style={{ marginTop: 16 }}>
+              <label className="label" htmlFor="quickPitch">1-sentence highlight (something real you shipped)</label>
+              <input
+                id="quickPitch"
+                className="input"
+                placeholder="e.g. Built a real-time UPI reconciliation tool handling 50k rows/min"
+                value={quickPitch}
+                onChange={(e) => setQuickPitch(e.target.value)}
+              />
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <hr className="section-divider" />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <h2 className="section-heading">3. Startup Preferences</h2>
+
             <div>
-              <span className="label">Preferred Stage</span>
+              <span className="label">Preferred Sectors</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {STAGES.map((stage) => {
-                  const active = preferredStages.includes(stage);
+                {SECTORS.map((sector) => {
+                  const active = preferredSectors.includes(sector);
                   return (
                     <button
-                      key={stage}
+                      key={sector}
                       type="button"
-                      onClick={() => toggleValue(preferredStages, stage, setPreferredStages)}
+                      onClick={() => toggleValue(preferredSectors, sector, setPreferredSectors)}
                       className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
                       style={{ cursor: 'pointer' }}
                     >
-                      {stage}
+                      {sector}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div>
-              <span className="label">Preferred Hubs</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {CITIES.map((city) => {
-                  const active = preferredCities.includes(city);
-                  return (
-                    <button
-                      key={city}
-                      type="button"
-                      onClick={() => toggleValue(preferredCities, city, setPreferredCities)}
-                      className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      {city}
-                    </button>
-                  );
-                })}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div>
+                <span className="label">Preferred Stage</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {STAGES.map((stage) => {
+                    const active = preferredStages.includes(stage);
+                    return (
+                      <button
+                        key={stage}
+                        type="button"
+                        onClick={() => toggleValue(preferredStages, stage, setPreferredStages)}
+                        className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {stage}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="label">Preferred Hubs</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {CITIES.map((city) => {
+                    const active = preferredCities.includes(city);
+                    return (
+                      <button
+                        key={city}
+                        type="button"
+                        onClick={() => toggleValue(preferredCities, city, setPreferredCities)}
+                        className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {city}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
 
+          <hr className="section-divider" />
+
           <div>
-            <label className="label" htmlFor="rawCv">CV / Resume Text (auto-filled on upload, or paste directly)</label>
+            <label className="label" htmlFor="rawCv">Raw CV / Resume Text (editable)</label>
             <textarea
               id="rawCv"
               className="textarea"
-              rows={5}
+              rows={4}
               placeholder="Paste resume text here (education, past internships/companies, technical skills)..."
               value={rawCvText}
               onChange={(e) => {
@@ -375,56 +397,70 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
         <div
           className="card sticky-card"
-          style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}
+          style={{ overflow: 'hidden' }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileText size={18} color="var(--accent)" />
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Extracted Facts Used for Matching</h2>
+          <div
+            style={{
+              padding: '16px 24px',
+              background: 'var(--bg-subtle)',
+              borderBottom: '1px solid var(--border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <FileText size={16} color="var(--accent)" />
+              <h2 className="section-heading">Extracted Facts</h2>
+            </div>
+            <span className="pill pill-accent">Matching Input</span>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>
-            Only these verified facts are used to rank founders and write cold emails. Click any
-            tag to remove it, or add custom ones below.
-          </p>
 
-          <FactGroup
-            title="Education & Alma Mater"
-            placeholder="Add college (e.g. BITS Pilani)"
-            items={extractedFacts.education}
-            onAdd={(v) => addFact('education', v)}
-            onRemove={(v) => removeFact('education', v)}
-          />
-          <FactGroup
-            title="Past Companies / Labs"
-            placeholder="Add company (e.g. Razorpay)"
-            items={extractedFacts.pastCompanies}
-            onAdd={(v) => addFact('pastCompanies', v)}
-            onRemove={(v) => removeFact('pastCompanies', v)}
-          />
-          <FactGroup
-            title="Technical & Domain Skills"
-            placeholder="Add skill (e.g. TypeScript, LLMs)"
-            items={extractedFacts.skills}
-            onAdd={(v) => addFact('skills', v)}
-            onRemove={(v) => removeFact('skills', v)}
-          />
-          <FactGroup
-            title="Interests"
-            placeholder="Add interest (e.g. Developer Tools)"
-            items={extractedFacts.interests}
-            onAdd={(v) => addFact('interests', v)}
-            onRemove={(v) => removeFact('interests', v)}
-          />
+          <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>
+              Only these verified facts are used to rank founders and write cold emails.
+            </p>
 
-          <div style={{ paddingTop: 16, borderTop: '1px solid var(--border)' }}>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={saving}
-              style={{ width: '100%', height: 44, fontSize: 15 }}
-            >
-              {saving ? 'Extracting & Ranking Founders...' : 'Save Background & Find Founders'}
-              <ArrowRight size={16} />
-            </button>
+            <FactGroup
+              title="Education & Alma Mater"
+              placeholder="Add college (e.g. BITS Pilani)"
+              items={extractedFacts.education}
+              onAdd={(v) => addFact('education', v)}
+              onRemove={(v) => removeFact('education', v)}
+            />
+            <FactGroup
+              title="Past Companies / Labs"
+              placeholder="Add company (e.g. Razorpay)"
+              items={extractedFacts.pastCompanies}
+              onAdd={(v) => addFact('pastCompanies', v)}
+              onRemove={(v) => removeFact('pastCompanies', v)}
+            />
+            <FactGroup
+              title="Technical & Domain Skills"
+              placeholder="Add skill (e.g. TypeScript, LLMs)"
+              items={extractedFacts.skills}
+              onAdd={(v) => addFact('skills', v)}
+              onRemove={(v) => removeFact('skills', v)}
+            />
+            <FactGroup
+              title="Interests"
+              placeholder="Add interest (e.g. Developer Tools)"
+              items={extractedFacts.interests}
+              onAdd={(v) => addFact('interests', v)}
+              onRemove={(v) => removeFact('interests', v)}
+            />
+
+            <div style={{ paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={saving}
+                style={{ width: '100%', height: 44, fontSize: 14 }}
+              >
+                {saving ? 'Extracting & Ranking Founders...' : 'Save Background & Find Founders'}
+                <ArrowRight size={16} />
+              </button>
+            </div>
           </div>
         </div>
       </div>

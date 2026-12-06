@@ -143,75 +143,90 @@ export function MatchesPage({
           {matches.map((match, idx) => {
             const { founder } = match;
             return (
-              <div
-                key={founder.id}
-                className="card"
-                style={{
-                  padding: 24,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: 24,
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                }}
-              >
-                <div style={{ flex: '1 1 520px', minWidth: 260, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-                  <FounderAvatar name={founder.founderName} sector={founder.sector} size={46} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span
-                        style={{
-                          fontFamily: 'var(--mono)',
-                          fontSize: 12,
-                          color: 'var(--highlight)',
-                          fontWeight: 600,
-                        }}
-                      >
-                        #{idx + 1}
-                      </span>
-                      <strong style={{ fontSize: 17 }}>{founder.founderName}</strong>
-                      <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
-                        {founder.role} @ <strong>{founder.startupName}</strong>
-                      </span>
-                      <span className="pill pill-neutral">{founder.sector}</span>
-                      <span className="pill pill-neutral">{founder.stage}</span>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          fontSize: 12,
-                          color: 'var(--text-muted)',
-                        }}
-                      >
-                        <MapPin size={12} /> {founder.city}
-                      </span>
+              <div key={founder.id} className="card" style={{ overflow: 'hidden' }}>
+                <div style={{ padding: 20 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      gap: 16,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', flex: '1 1 480px' }}>
+                      <FounderAvatar name={founder.founderName} sector={founder.sector} size={46} />
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              fontFamily: 'var(--mono)',
+                              fontSize: 12,
+                              color: 'var(--text-muted)',
+                              fontWeight: 600,
+                            }}
+                          >
+                            #{idx + 1}
+                          </span>
+                          <strong style={{ fontSize: 17 }}>{founder.founderName}</strong>
+                          <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>
+                            {founder.role} at <strong style={{ color: 'var(--text-primary)' }}>{founder.startupName}</strong>
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            marginTop: 4,
+                            fontSize: 12.5,
+                            color: 'var(--text-muted)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span>{founder.sector}</span>
+                          <span>·</span>
+                          <span>{founder.stage}</span>
+                          <span>·</span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                            <MapPin size={12} /> {founder.city}
+                          </span>
+                        </div>
+
+                        <p style={{ margin: '10px 0 0', fontSize: 14, color: 'var(--text-secondary)' }}>
+                          {founder.oneLiner}
+                        </p>
+                      </div>
                     </div>
 
-                    <p style={{ margin: '8px 0 12px', fontSize: 14, color: 'var(--text-secondary)' }}>
-                      {founder.oneLiner}
-                    </p>
-
-                    <CommonalityList items={match.commonalities} />
+                    <ScoreBadge score={match.score} />
                   </div>
                 </div>
 
                 <div
                   style={{
+                    padding: '12px 20px',
+                    background: 'var(--bg-subtle)',
+                    borderTop: '1px solid var(--border)',
                     display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-end',
-                    gap: 10,
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 16,
+                    flexWrap: 'wrap',
                   }}
                 >
-                  <ScoreBadge score={match.score} />
+                  <div style={{ flex: '1 1 360px' }}>
+                    <CommonalityList items={match.commonalities} />
+                  </div>
+
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button
                       type="button"
                       className="btn btn-secondary"
                       onClick={() => onSelectProfile(founder.id)}
                     >
-                      <UserCheck size={15} />
+                      <UserCheck size={14} />
                       View Profile
                     </button>
                     <button
@@ -220,7 +235,7 @@ export function MatchesPage({
                       onClick={() => onDirectDraft(founder.id)}
                     >
                       Draft Email
-                      <ArrowRight size={15} />
+                      <ArrowRight size={14} />
                     </button>
                   </div>
                 </div>

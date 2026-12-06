@@ -154,7 +154,7 @@ export function FounderProfilePage({
         <ScoreBadge score={match.score} breakdown={match.breakdown} showBreakdown />
       </div>
 
-      <div className="grid-2">
+      <div className="grid-asymmetric">
         <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Founder Experience & Background</h2>
           <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)' }}>

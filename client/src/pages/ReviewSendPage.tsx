@@ -200,117 +200,124 @@ export function ReviewSendPage({
           Composing personalized cold email...
         </div>
       ) : (
-        <div className="grid-2">
+        <div className="grid-asymmetric">
           <form
             onSubmit={handleSendTest}
             className="card"
-            style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}
+            style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
           >
-            <div>
-              <span className="label">Choose Personalization Angle</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div
+              style={{
+                padding: '16px 24px',
+                background: 'var(--bg-subtle)',
+                borderBottom: '1px solid var(--border)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 12,
+              }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {ANGLES.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setAngle(item.id)}
                     className={`btn ${angle === item.id ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ height: 36, padding: '0 12px', fontSize: 13 }}
+                    style={{ height: 32, padding: '0 10px', fontSize: 12 }}
                     title={item.desc}
                   >
-                    <Sparkles size={13} />
+                    <Sparkles size={12} />
                     {item.label}
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div
-              style={{
-                padding: 12,
-                borderRadius: 8,
-                background: 'var(--bg-muted)',
-                border: '1px solid var(--border)',
-                fontSize: 12,
-                display: 'flex',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 8,
-              }}
-            >
-              <span>
-                Intended Founder: <strong>{match.founder.founderName}</strong> (
-                <code>{match.founder.inferredEmailPattern}</code>)
-              </span>
-              <span style={{ color: liveWordCount <= 125 ? 'var(--emerald)' : 'var(--amber)', fontWeight: 600 }}>
+              <span style={{ fontSize: 12, color: liveWordCount <= 125 ? 'var(--emerald)' : 'var(--amber)', fontWeight: 600 }}>
                 {liveWordCount} words
               </span>
             </div>
 
-            <div>
-              <label className="label" htmlFor="subject">Subject Line</label>
-              <input
-                id="subject"
-                className="input"
-                required
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="label" htmlFor="body">Email Body (editable)</label>
-              <textarea
-                id="body"
-                className="textarea"
-                rows={10}
-                required
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-              />
-            </div>
-
-            <div
-              style={{
-                padding: 16,
-                borderRadius: 8,
-                background: 'var(--emerald-soft)',
-                border: '1px solid #a7f3d0',
-              }}
-            >
-              <label
-                className="label"
-                htmlFor="testEmail"
-                style={{ color: 'var(--emerald)', display: 'flex', alignItems: 'center', gap: 6 }}
+            <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: 12.5,
+                  color: 'var(--text-secondary)',
+                }}
               >
-                <ShieldCheck size={14} />
-                Your Test Email Address (Safe Mode blocks real founder domains)
-              </label>
-              <input
-                id="testEmail"
-                type="email"
-                className="input"
-                required
-                placeholder="your.personal.email@gmail.com"
-                value={testRecipientEmail}
-                onChange={(e) => setTestRecipientEmail(e.target.value)}
-              />
-            </div>
+                Intended Founder: <strong>{match.founder.founderName}</strong> (
+                <code style={{ fontFamily: 'var(--mono)' }}>{match.founder.inferredEmailPattern}</code>)
+              </div>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button type="submit" className="btn btn-primary" disabled={submitting}>
-                <Send size={15} />
-                {submitting ? 'Sending Test...' : 'Send Test Email to Yourself'}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={submitting}
-                onClick={handleSaveDraft}
+              <div>
+                <label className="label" htmlFor="subject">Subject Line</label>
+                <input
+                  id="subject"
+                  className="input"
+                  required
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="label" htmlFor="body">Email Body (editable)</label>
+                <textarea
+                  id="body"
+                  className="textarea"
+                  rows={10}
+                  required
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                />
+              </div>
+
+              <div
+                style={{
+                  padding: 16,
+                  borderRadius: 8,
+                  background: 'var(--emerald-soft)',
+                  border: '1px solid #a7f3d0',
+                }}
               >
-                <Save size={15} />
-                Save Draft to Tracker
-              </button>
+                <label
+                  className="label"
+                  htmlFor="testEmail"
+                  style={{ color: 'var(--emerald)', display: 'flex', alignItems: 'center', gap: 6 }}
+                >
+                  <ShieldCheck size={14} />
+                  Your Test Email Address (Safe Mode blocks real founder domains)
+                </label>
+                <input
+                  id="testEmail"
+                  type="email"
+                  className="input"
+                  required
+                  placeholder="your.personal.email@gmail.com"
+                  value={testRecipientEmail}
+                  onChange={(e) => setTestRecipientEmail(e.target.value)}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  <Send size={14} />
+                  {submitting ? 'Sending Test...' : 'Send Test Email to Yourself'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={submitting}
+                  onClick={handleSaveDraft}
+                >
+                  <Save size={14} />
+                  Save Draft to Tracker
+                </button>
+              </div>
             </div>
           </form>
 
