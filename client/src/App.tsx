@@ -8,6 +8,7 @@ import {
   setCachedProfile,
 } from './api/client';
 import { Layout, type AppStep } from './components/Layout';
+import { AboutPage } from './pages/AboutPage';
 import { BackgroundPage } from './pages/BackgroundPage';
 import { MatchesPage } from './pages/MatchesPage';
 import { FounderProfilePage } from './pages/FounderProfilePage';
@@ -16,7 +17,7 @@ import { OutreachTrackerPage } from './pages/OutreachTrackerPage';
 
 export function App() {
   const [profile, setProfile] = useState<UserProfile | null>(() => getCachedProfile());
-  const [step, setStep] = useState<AppStep>(() => (getCachedProfile() ? 'matches' : 'background'));
+  const [step, setStep] = useState<AppStep>(() => (getCachedProfile() ? 'matches' : 'about'));
   const [selectedFounderId, setSelectedFounderId] = useState<string | null>(null);
   const [outreachRecords, setOutreachRecords] = useState<OutreachRecord[]>(() =>
     getCachedOutreach(),
@@ -67,6 +68,14 @@ export function App() {
       hasSelectedFounder={Boolean(selectedFounderId)}
       outreachCount={outreachRecords.length}
     >
+      {step === 'about' && (
+        <AboutPage
+          hasProfile={Boolean(profile)}
+          onStartBackground={() => setStep('background')}
+          onGoToMatches={() => setStep('matches')}
+        />
+      )}
+
       {step === 'background' && (
         <BackgroundPage
           initialProfile={profile}

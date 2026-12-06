@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CheckCircle2, ShieldCheck } from 'lucide-react';
 
-export type AppStep = 'background' | 'matches' | 'profile' | 'review' | 'tracker';
+export type AppStep = 'about' | 'background' | 'matches' | 'profile' | 'review' | 'tracker';
 
 interface LayoutProps {
   currentStep: AppStep;
@@ -13,6 +13,7 @@ interface LayoutProps {
 }
 
 const STEPS: Array<{ id: AppStep; code: string; label: string }> = [
+  { id: 'about', code: '00', label: 'About' },
   { id: 'background', code: '01', label: 'Background' },
   { id: 'matches', code: '02', label: 'Founders' },
   { id: 'profile', code: '03', label: 'Profile' },
