@@ -98,12 +98,43 @@ export const api = {
       extractedFacts?: ExtractedFacts;
     },
   ) => {
-    const res = await request<{ profile: UserProfile }>('/api/profile', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    setCachedProfile(res.profile);
-    return res;
+    try {
+      const res = await request<{ profile: UserProfile }>('/api/profile', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      setCachedProfile(res.profile);
+      return res;
+    } catch (err) {
+      // Only fall back to localStorage on 5xx / network errors; rethrow 4xx validation errors
+      const msg = err instanceof Error ? err.message : '';
+      if (msg && !msg.includes('500') && !msg.includes('FUNCTION_INVOCATION_FAILED') && !msg.includes('Failed to fetch')) {
+        throw err;
+      }
+      const fallbackProfile: UserProfile = {
+        id: 'active-user',
+        fullName: payload.fullName.trim(),
+        email: payload.email.trim(),
+        currentRole: payload.currentRole.trim(),
+        targetRole: payload.targetRole.trim(),
+        targetRoles: payload.targetRoles,
+        preferredSectors: payload.preferredSectors,
+        preferredStages: payload.preferredStages,
+        preferredCities: payload.preferredCities,
+        quickPitch: payload.quickPitch.trim(),
+        rawCvText: payload.rawCvText.trim(),
+        extractedFacts: payload.extractedFacts ?? {
+          education: [],
+          pastCompanies: [],
+          skills: [],
+          interests: [],
+          cities: [],
+        },
+        updatedAt: new Date().toISOString(),
+      };
+      setCachedProfile(fallbackProfile);
+      return { profile: fallbackProfile };
+    }
   },
 
   getStartups: () =>
