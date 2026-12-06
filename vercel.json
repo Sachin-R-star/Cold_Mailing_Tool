@@ -9,7 +9,7 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "src/index.ts",
+      "entrypoint": "vercel-entry.cjs",
       "buildCommand": "npm --prefix ../shared run build && npm run build"
     }
   },

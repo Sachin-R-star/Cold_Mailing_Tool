@@ -1,11 +1,9 @@
 import dotenv from 'dotenv';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isVercel = Boolean(process.env.VERCEL);
 
 export const config = {
@@ -27,5 +25,5 @@ export const config = {
   // Vercel serverless filesystem is read-only outside os.tmpdir() (/tmp)
   runtimeDataDir: isVercel
     ? path.join(os.tmpdir(), 'proofr-runtime')
-    : path.resolve(__dirname, '../runtime-data'),
+    : path.resolve(process.cwd(), 'server/runtime-data'),
 };
