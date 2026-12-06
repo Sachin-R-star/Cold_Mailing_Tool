@@ -17,6 +17,17 @@ profileRouter.get('/', async (_req, res) => {
   res.json({ profile });
 });
 
+profileRouter.post('/extract-facts', (req, res) => {
+  const { rawCvText } = req.body as { rawCvText?: string };
+  if (!rawCvText || typeof rawCvText !== 'string' || !rawCvText.trim()) {
+    res.status(400).json({ error: 'CV text is empty. Please upload a readable file or paste text.' });
+    return;
+  }
+
+  const extractedFacts = extractFactsFromInput({ rawCvText });
+  res.json({ rawCvText: rawCvText.trim(), extractedFacts });
+});
+
 profileRouter.post('/parse-cv', upload.single('cv'), async (req, res) => {
   try {
     if (!req.file) {

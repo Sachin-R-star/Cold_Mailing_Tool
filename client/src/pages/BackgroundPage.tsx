@@ -3,6 +3,7 @@ import type { ExtractedFacts, StartupSector, StartupStage, UserProfile } from '@
 import { ArrowRight, FileText, Plus, Sparkles, Upload, X } from 'lucide-react';
 import { api } from '../api/client';
 import { HeroCarousel } from '../components/HeroCarousel';
+import { extractCvTextInBrowser } from '../utils/cvTextExtractor';
 
 const SECTORS: StartupSector[] = [
   'AI & Agents',
@@ -69,11 +70,12 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     setErrorMsg(null);
     setStatusMsg(null);
     try {
-      const res = await api.parseCvFile(file);
+      const extractedText = await extractCvTextInBrowser(file);
+      const res = await api.extractFactsFromText(extractedText);
       setRawCvText(res.rawCvText);
       setExtractedFacts(res.extractedFacts);
       setHasEditedFacts(true);
-      setStatusMsg(`Extracted facts from ${res.fileName}. Review or adjust tags on the right.`);
+      setStatusMsg(`Extracted facts from ${file.name}. Review or adjust tags on the right.`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to parse CV.');
     } finally {

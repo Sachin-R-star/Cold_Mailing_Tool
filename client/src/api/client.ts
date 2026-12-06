@@ -68,6 +68,12 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 export const api = {
   getProfile: () => request<{ profile: UserProfile | null }>('/api/profile'),
 
+  extractFactsFromText: (rawCvText: string) =>
+    request<{ rawCvText: string; extractedFacts: ExtractedFacts }>('/api/profile/extract-facts', {
+      method: 'POST',
+      body: JSON.stringify({ rawCvText }),
+    }),
+
   parseCvFile: (file: File) => {
     const formData = new FormData();
     formData.append('cv', file);
