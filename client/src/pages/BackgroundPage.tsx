@@ -34,9 +34,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
   const [fullName, setFullName] = useState(initialProfile?.fullName ?? '');
   const [email, setEmail] = useState(initialProfile?.email ?? '');
   const [currentRole, setCurrentRole] = useState(initialProfile?.currentRole ?? '');
-  const [targetRole, setTargetRole] = useState(
-    initialProfile?.targetRole ?? 'Founding Full-Stack Engineer',
-  );
+  const [targetRole, setTargetRole] = useState(initialProfile?.targetRole ?? '');
   const [preferredSectors, setPreferredSectors] = useState<StartupSector[]>(
     initialProfile?.preferredSectors ?? ['AI & Agents', 'Developer Tools'],
   );
@@ -157,23 +155,12 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
   return (
     <form onSubmit={handleSubmit}>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: 16,
-          marginBottom: 20,
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="page-header">
         <div>
-          <h1 style={{ margin: 0, fontSize: 26, letterSpacing: '-0.02em' }}>
-            Step 1 · Add your background
-          </h1>
-          <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)', fontSize: 14 }}>
+          <h1 className="page-title">Step 1 · Add your background</h1>
+          <p className="page-subtitle">
             Upload a CV or share a few answers. We extract your real education, past companies,
-            skills, and interests to rank Indian startup founders you actually share context with.
+            skills, and interests to rank Indian startup founders you share context with.
           </p>
         </div>
 
@@ -187,8 +174,8 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         <div
           className="card"
           style={{
-            padding: 12,
-            marginBottom: 16,
+            padding: 16,
+            marginBottom: 24,
             background: '#fef2f2',
             borderColor: '#fecaca',
             color: 'var(--danger)',
@@ -203,8 +190,8 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         <div
           className="card"
           style={{
-            padding: 12,
-            marginBottom: 16,
+            padding: 16,
+            marginBottom: 24,
             background: 'var(--emerald-soft)',
             borderColor: '#a7f3d0',
             color: 'var(--emerald)',
@@ -216,10 +203,10 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
       )}
 
       <div className="grid-2">
-        <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: 16 }}>Your Profile & Answers</h2>
-            <label className="btn btn-secondary" style={{ fontSize: 13, padding: '6px 12px' }}>
+        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Your Profile & Answers</h2>
+            <label className="btn btn-secondary" style={{ height: 36, fontSize: 13, padding: '0 12px' }}>
               <Upload size={14} />
               {uploading ? 'Parsing...' : 'Upload CV (PDF / TXT)'}
               <input
@@ -231,7 +218,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
             </label>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
               <label className="label" htmlFor="fullName">Full Name *</label>
               <input
@@ -256,7 +243,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
               <label className="label" htmlFor="currentRole">Current Role / Student</label>
               <input
@@ -273,7 +260,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                 id="targetRole"
                 className="input"
                 required
-                placeholder="e.g. Founding Engineer"
+                placeholder="e.g. Founding Full-Stack Engineer"
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
               />
@@ -293,7 +280,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
           <div>
             <span className="label">Preferred Startup Sectors</span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {SECTORS.map((sector) => {
                 const active = preferredSectors.includes(sector);
                 return (
@@ -301,7 +288,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                     key={sector}
                     type="button"
                     onClick={() => toggleValue(preferredSectors, sector, setPreferredSectors)}
-                    className={`pill ${active ? 'pill-accent' : 'pill-neutral'}`}
+                    className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
                     style={{ cursor: 'pointer' }}
                   >
                     {sector}
@@ -311,10 +298,10 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
               <span className="label">Preferred Stage</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {STAGES.map((stage) => {
                   const active = preferredStages.includes(stage);
                   return (
@@ -322,7 +309,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                       key={stage}
                       type="button"
                       onClick={() => toggleValue(preferredStages, stage, setPreferredStages)}
-                      className={`pill ${active ? 'pill-accent' : 'pill-neutral'}`}
+                      className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
                       style={{ cursor: 'pointer' }}
                     >
                       {stage}
@@ -334,7 +321,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
             <div>
               <span className="label">Preferred Hubs</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {CITIES.map((city) => {
                   const active = preferredCities.includes(city);
                   return (
@@ -342,7 +329,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                       key={city}
                       type="button"
                       onClick={() => toggleValue(preferredCities, city, setPreferredCities)}
-                      className={`pill ${active ? 'pill-accent' : 'pill-neutral'}`}
+                      className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
                       style={{ cursor: 'pointer' }}
                     >
                       {city}
@@ -369,12 +356,15 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           </div>
         </div>
 
-        <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div
+          className="card sticky-card"
+          style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <FileText size={18} color="var(--accent)" />
-            <h2 style={{ margin: 0, fontSize: 16 }}>Extracted Facts Used for Matching</h2>
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Extracted Facts Used for Matching</h2>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>
             Only these verified facts are used to rank founders and write cold emails. Click any
             tag to remove it, or add custom ones below.
           </p>
@@ -408,12 +398,12 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
             onRemove={(v) => removeFact('interests', v)}
           />
 
-          <div style={{ marginTop: 'auto', paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+          <div style={{ paddingTop: 16, borderTop: '1px solid var(--border)' }}>
             <button
               type="submit"
               className="btn btn-primary"
               disabled={saving}
-              style={{ width: '100%', padding: '12px 16px', fontSize: 15 }}
+              style={{ width: '100%', height: 44, fontSize: 15 }}
             >
               {saving ? 'Extracting & Ranking Founders...' : 'Save Background & Find Founders'}
               <ArrowRight size={16} />
@@ -443,7 +433,7 @@ function FactGroup({
   return (
     <div>
       <div className="label">{title}</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         {items.length === 0 ? (
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             None yet — will auto-extract on save, or add manually.
@@ -472,10 +462,9 @@ function FactGroup({
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 6 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
         <input
           className="input"
-          style={{ padding: '6px 10px', fontSize: 13 }}
           placeholder={placeholder}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -490,13 +479,13 @@ function FactGroup({
         <button
           type="button"
           className="btn btn-secondary"
-          style={{ padding: '6px 10px' }}
+          style={{ height: 44, padding: '0 14px' }}
           onClick={() => {
             onAdd(draft);
             setDraft('');
           }}
         >
-          <Plus size={14} />
+          <Plus size={16} />
         </button>
       </div>
     </div>

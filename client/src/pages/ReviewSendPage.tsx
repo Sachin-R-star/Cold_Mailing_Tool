@@ -120,28 +120,28 @@ export function ReviewSendPage({
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+      <div className="page-header" style={{ marginBottom: 16 }}>
+        <div>
+          <h1 className="page-title">Step 4 · Review & test-send cold email</h1>
+          <p className="page-subtitle">
+            Every line is grounded in real overlapping facts from your background and{' '}
+            {match?.founder.founderName ?? 'the founder'}. In assignment mode, emails are only
+            delivered safely to your own test inbox.
+          </p>
+        </div>
+
         <button type="button" className="btn btn-secondary" onClick={onBackToProfile}>
           <ArrowLeft size={15} />
           Back to Founder Profile
         </button>
       </div>
 
-      <h1 style={{ margin: '0 0 6px', fontSize: 26, letterSpacing: '-0.02em' }}>
-        Step 4 · Review & test-send cold email
-      </h1>
-      <p style={{ margin: '0 0 20px', color: 'var(--text-secondary)', fontSize: 14 }}>
-        Every line is grounded in real overlapping facts from your background and{' '}
-        {match?.founder.founderName ?? 'the founder'}. In assignment mode, emails are only
-        delivered safely to your own test inbox.
-      </p>
-
       {error && (
         <div
           className="card"
           style={{
-            padding: 12,
-            marginBottom: 16,
+            padding: 16,
+            marginBottom: 24,
             background: '#fef2f2',
             borderColor: '#fecaca',
             color: 'var(--danger)',
@@ -157,17 +157,17 @@ export function ReviewSendPage({
           className="card"
           style={{
             padding: 16,
-            marginBottom: 16,
+            marginBottom: 24,
             background: 'var(--emerald-soft)',
             borderColor: '#a7f3d0',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 12,
+            gap: 16,
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--emerald)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--emerald)' }}>
             <CheckCircle2 size={18} />
             <div>
               <strong>
@@ -187,7 +187,7 @@ export function ReviewSendPage({
               target="_blank"
               rel="noreferrer"
               className="btn btn-emerald"
-              style={{ fontSize: 13 }}
+              style={{ height: 36, fontSize: 13 }}
             >
               Open Ethereal Email Preview <ExternalLink size={14} />
             </a>
@@ -196,7 +196,7 @@ export function ReviewSendPage({
       )}
 
       {loading || !match || !draft ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
           Composing personalized cold email...
         </div>
       ) : (
@@ -204,7 +204,7 @@ export function ReviewSendPage({
           <form
             onSubmit={handleSendTest}
             className="card"
-            style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}
+            style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}
           >
             <div>
               <span className="label">Choose Personalization Angle</span>
@@ -215,7 +215,7 @@ export function ReviewSendPage({
                     type="button"
                     onClick={() => setAngle(item.id)}
                     className={`btn ${angle === item.id ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ padding: '7px 12px', fontSize: 13 }}
+                    style={{ height: 36, padding: '0 12px', fontSize: 13 }}
                     title={item.desc}
                   >
                     <Sparkles size={13} />
@@ -227,9 +227,10 @@ export function ReviewSendPage({
 
             <div
               style={{
-                padding: 10,
-                borderRadius: 9,
+                padding: 12,
+                borderRadius: 8,
                 background: 'var(--bg-muted)',
+                border: '1px solid var(--border)',
                 fontSize: 12,
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -241,7 +242,7 @@ export function ReviewSendPage({
                 Intended Founder: <strong>{match.founder.founderName}</strong> (
                 <code>{match.founder.inferredEmailPattern}</code>)
               </span>
-              <span style={{ color: liveWordCount <= 125 ? 'var(--emerald)' : 'var(--amber)' }}>
+              <span style={{ color: liveWordCount <= 125 ? 'var(--emerald)' : 'var(--amber)', fontWeight: 600 }}>
                 {liveWordCount} words
               </span>
             </div>
@@ -271,8 +272,8 @@ export function ReviewSendPage({
 
             <div
               style={{
-                padding: 12,
-                borderRadius: 9,
+                padding: 16,
+                borderRadius: 8,
                 background: 'var(--emerald-soft)',
                 border: '1px solid #a7f3d0',
               }}
@@ -296,7 +297,7 @@ export function ReviewSendPage({
               />
             </div>
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <button type="submit" className="btn btn-primary" disabled={submitting}>
                 <Send size={15} />
                 {submitting ? 'Sending Test...' : 'Send Test Email to Yourself'}
@@ -313,26 +314,26 @@ export function ReviewSendPage({
             </div>
           </form>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="card" style={{ padding: 20 }}>
-              <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>Fact-Grounding Proof (Anti-Hallucination)</h2>
-              <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-secondary)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div className="card" style={{ padding: 24 }}>
+              <h2 style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 600 }}>Fact-Grounding Proof (Anti-Hallucination)</h2>
+              <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>
                 Every personalized sentence maps directly to a verified user fact and founder fact:
               </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {draft.citations.map((cit, i) => (
                   <div
                     key={i}
                     style={{
-                      padding: 10,
-                      borderRadius: 9,
+                      padding: 12,
+                      borderRadius: 8,
                       background: 'var(--bg-muted)',
                       border: '1px solid var(--border)',
                       fontSize: 12,
                     }}
                   >
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
                       <span className="pill pill-accent">{cit.userFact}</span>
                       <span className="pill pill-emerald">{cit.founderFact}</span>
                     </div>
@@ -344,8 +345,8 @@ export function ReviewSendPage({
               </div>
             </div>
 
-            <div className="card" style={{ padding: 20 }}>
-              <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>Suggested Day-4 Follow-Up</h2>
+            <div className="card" style={{ padding: 24 }}>
+              <h2 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 600 }}>Suggested Day-4 Follow-Up</h2>
               <pre
                 style={{
                   margin: 0,
@@ -354,8 +355,9 @@ export function ReviewSendPage({
                   fontSize: 13,
                   color: 'var(--text-secondary)',
                   background: 'var(--bg-muted)',
-                  padding: 12,
-                  borderRadius: 9,
+                  border: '1px solid var(--border)',
+                  padding: 16,
+                  borderRadius: 8,
                 }}
               >
                 {draft.followUpDay4}

@@ -63,21 +63,10 @@ export function MatchesPage({
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: 16,
-          marginBottom: 20,
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="page-header">
         <div>
-          <h1 style={{ margin: 0, fontSize: 26, letterSpacing: '-0.02em' }}>
-            Step 2 · Find the right founders
-          </h1>
-          <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)', fontSize: 14 }}>
+          <h1 className="page-title">Step 2 · Find the right founders</h1>
+          <p className="page-subtitle">
             Indian startup founders ranked by shared alma mater, overlapping skills, prior
             company circles, and sector/city fit.
           </p>
@@ -88,24 +77,21 @@ export function MatchesPage({
       </div>
 
       <div
-        className="card"
+        className="card filter-grid"
         style={{
-          padding: 14,
-          marginBottom: 20,
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr 1fr 1fr',
-          gap: 10,
+          padding: 16,
+          marginBottom: 24,
         }}
       >
         <div style={{ position: 'relative' }}>
           <Search
             size={15}
-            color="var(--text-muted)"
-            style={{ position: 'absolute', left: 11, top: 12 }}
+            color="var(--placeholder)"
+            style={{ position: 'absolute', left: 12, top: 14 }}
           />
           <input
             className="input"
-            style={{ paddingLeft: 34 }}
+            style={{ paddingLeft: 36 }}
             placeholder="Search startup, founder, skill, or college..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -144,15 +130,15 @@ export function MatchesPage({
       )}
 
       {loading ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
           Ranking Indian startup founders for your profile...
         </div>
       ) : matches.length === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
           No startups match these filters. Try widening Sector, Stage, or City.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {matches.map((match, idx) => {
             const { founder } = match;
             return (
@@ -160,10 +146,10 @@ export function MatchesPage({
                 key={founder.id}
                 className="card"
                 style={{
-                  padding: 18,
+                  padding: 24,
                   display: 'flex',
                   justifyContent: 'space-between',
-                  gap: 18,
+                  gap: 24,
                   flexWrap: 'wrap',
                   alignItems: 'center',
                 }}

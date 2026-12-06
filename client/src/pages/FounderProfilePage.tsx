@@ -71,7 +71,7 @@ export function FounderProfilePage({
 
   if (loading) {
     return (
-      <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>
+      <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
         Loading founder profile and checking live DNS MX records...
       </div>
     );
@@ -79,7 +79,7 @@ export function FounderProfilePage({
 
   if (error || !match) {
     return (
-      <div className="card" style={{ padding: 20, color: 'var(--danger)' }}>
+      <div className="card" style={{ padding: 24, color: 'var(--danger)' }}>
         {error ?? 'Founder not found.'}
       </div>
     );
@@ -89,7 +89,7 @@ export function FounderProfilePage({
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16, gap: 12 }}>
+      <div className="page-header" style={{ marginBottom: 16 }}>
         <button type="button" className="btn btn-secondary" onClick={onBack}>
           <ArrowLeft size={15} />
           Back to Ranked Founders
@@ -101,7 +101,7 @@ export function FounderProfilePage({
         </button>
       </div>
 
-      <div className="card" style={{ padding: 22, marginBottom: 20 }}>
+      <div className="card" style={{ padding: 24, marginBottom: 24 }}>
         <div
           style={{
             display: 'flex',
@@ -112,11 +112,11 @@ export function FounderProfilePage({
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <h1 style={{ margin: 0, fontSize: 25 }}>{founder.founderName}</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <h1 className="page-title">{founder.founderName}</h1>
               <span className="pill pill-neutral">{founder.role}</span>
             </div>
-            <div style={{ marginTop: 4, fontSize: 15, color: 'var(--text-secondary)' }}>
+            <div className="page-subtitle" style={{ fontSize: 15 }}>
               <strong>{founder.startupName}</strong> · {founder.sector} · {founder.stage} ·{' '}
               {founder.city}
             </div>
@@ -128,7 +128,7 @@ export function FounderProfilePage({
               target="_blank"
               rel="noreferrer"
               className="btn btn-secondary"
-              style={{ fontSize: 13, padding: '7px 12px' }}
+              style={{ height: 36, fontSize: 13, padding: '0 12px' }}
             >
               Website <ExternalLink size={13} />
             </a>
@@ -138,7 +138,7 @@ export function FounderProfilePage({
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-secondary"
-                style={{ fontSize: 13, padding: '7px 12px' }}
+                style={{ height: 36, fontSize: 13, padding: '0 12px' }}
               >
                 LinkedIn <ExternalLink size={13} />
               </a>
@@ -146,23 +146,23 @@ export function FounderProfilePage({
           </div>
         </div>
 
-        <p style={{ margin: '14px 0 16px', fontSize: 15 }}>{founder.oneLiner}</p>
+        <p style={{ margin: '16px 0', fontSize: 15, color: 'var(--text-secondary)' }}>{founder.oneLiner}</p>
         <ScoreBadge score={match.score} breakdown={match.breakdown} showBreakdown />
       </div>
 
       <div className="grid-2">
-        <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 16 }}>Founder Experience & Background</h2>
+        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Founder Experience & Background</h2>
           <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)' }}>
             {founder.founderBio}
           </p>
 
           <div>
             <div className="label">
-              <GraduationCap size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+              <GraduationCap size={13} style={{ verticalAlign: 'middle', marginRight: 6 }} />
               Education
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {founder.education.map((edu) => (
                 <span key={edu} className="pill pill-neutral">{edu}</span>
               ))}
@@ -171,10 +171,10 @@ export function FounderProfilePage({
 
           <div>
             <div className="label">
-              <Briefcase size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+              <Briefcase size={13} style={{ verticalAlign: 'middle', marginRight: 6 }} />
               Past Companies & Labs
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {founder.pastCompanies.map((co) => (
                 <span key={co} className="pill pill-neutral">{co}</span>
               ))}
@@ -183,7 +183,7 @@ export function FounderProfilePage({
 
           <div>
             <div className="label">Focus Areas & Stack</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {founder.skillsAndFocus.map((skill) => (
                 <span key={skill} className="pill pill-neutral">{skill}</span>
               ))}
@@ -192,42 +192,43 @@ export function FounderProfilePage({
 
           <div
             style={{
-              padding: 12,
-              borderRadius: 9,
+              padding: 16,
+              borderRadius: 8,
               background: 'var(--bg-muted)',
+              border: '1px solid var(--border)',
               fontSize: 13,
             }}
           >
             <strong>Why work at {founder.startupName}:</strong> {founder.whyWorkHere}
-            <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+            <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
               Source: {founder.sourceNote}
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="card" style={{ padding: 20 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: 16 }}>What You Have in Common</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div className="card" style={{ padding: 24 }}>
+            <h2 style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 600 }}>What You Have in Common</h2>
             <CommonalityList items={match.commonalities} detailed />
           </div>
 
-          <div className="card" style={{ padding: 20 }}>
+          <div className="card" style={{ padding: 24 }}>
             <div
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                marginBottom: 10,
+                marginBottom: 16,
               }}
             >
-              <h2 style={{ margin: 0, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <MailCheck size={17} color="var(--emerald)" />
                 Founder Email Discovery & MX Check
               </h2>
               <button
                 type="button"
                 className="btn btn-secondary"
-                style={{ fontSize: 12, padding: '5px 10px' }}
+                style={{ height: 32, fontSize: 12, padding: '0 10px' }}
                 onClick={recheckDns}
                 disabled={verifyingDns}
               >
@@ -236,7 +237,7 @@ export function FounderProfilePage({
             </div>
 
             {verification && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontSize: 13 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   {verification.mxFound ? (
                     <span className="pill pill-emerald">
@@ -257,7 +258,7 @@ export function FounderProfilePage({
 
                 <div>
                   <div className="label">Candidate Corporate Patterns (Pattern-Inferred)</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {verification.candidates.map((cand) => (
                       <div
                         key={cand.address}
@@ -265,7 +266,7 @@ export function FounderProfilePage({
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          padding: '6px 10px',
+                          padding: '8px 12px',
                           borderRadius: 8,
                           background:
                             cand.address === verification.recommendedAddress

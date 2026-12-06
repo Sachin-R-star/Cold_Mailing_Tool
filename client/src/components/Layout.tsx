@@ -54,8 +54,8 @@ export function Layout({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 16,
-            paddingTop: 14,
-            paddingBottom: 14,
+            paddingTop: 16,
+            paddingBottom: 12,
             flexWrap: 'wrap',
           }}
         >
@@ -65,18 +65,25 @@ export function Layout({
                 width: 36,
                 height: 36,
                 borderRadius: 10,
-                background: 'linear-gradient(135deg, #4f46e5, #059669)',
-                color: '#fff',
+                background: 'var(--accent)',
+                color: '#ffffff',
                 display: 'grid',
                 placeItems: 'center',
-                fontWeight: 800,
-                fontSize: 16,
+                fontWeight: 700,
+                fontSize: 15,
               }}
             >
               FR
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 16, letterSpacing: '-0.01em' }}>
+              <div
+                style={{
+                  fontWeight: 700,
+                  fontSize: 16,
+                  letterSpacing: '-0.01em',
+                  color: 'var(--text-primary)',
+                }}
+              >
                 FounderReach India
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -85,7 +92,10 @@ export function Layout({
             </div>
           </div>
 
-          <div className="pill pill-emerald" title="Real founder emails are never dispatched in assignment mode">
+          <div
+            className="pill pill-emerald"
+            title="Real founder emails are never dispatched in assignment mode"
+          >
             <ShieldCheck size={14} />
             Safe Mode: Test-Send Only
           </div>
@@ -116,24 +126,26 @@ export function Layout({
                 onClick={() => onSelectStep(step.id)}
                 className="btn"
                 style={{
-                  padding: '7px 13px',
+                  height: 36,
+                  padding: '0 12px',
                   fontSize: 13,
-                  borderRadius: 9,
+                  fontWeight: 600,
+                  borderRadius: 8,
                   background: isActive ? 'var(--accent-soft)' : 'transparent',
-                  color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
+                  color: isActive ? 'var(--accent)' : 'var(--text-muted)',
                   borderColor: isActive ? '#c7d2fe' : 'transparent',
                   whiteSpace: 'nowrap',
                 }}
               >
-                <Icon size={15} />
+                <Icon size={15} color="currentColor" />
                 <span>
                   {step.num}. {step.label}
                 </span>
                 {step.id === 'tracker' && outreachCount > 0 && (
                   <span
                     style={{
-                      background: 'var(--accent)',
-                      color: '#fff',
+                      background: isActive ? 'var(--accent)' : 'var(--border)',
+                      color: isActive ? '#ffffff' : 'var(--text-secondary)',
                       fontSize: 11,
                       padding: '1px 7px',
                       borderRadius: 999,
@@ -151,7 +163,7 @@ export function Layout({
         </nav>
       </header>
 
-      <main className="container" style={{ flex: 1, paddingTop: 24, paddingBottom: 48 }}>
+      <main className="container" style={{ flex: 1, paddingTop: 32, paddingBottom: 48 }}>
         {children}
       </main>
     </div>
