@@ -413,15 +413,26 @@ function extractPastCompanies(sections: Record<ResumeSection, string[]>): string
   found.push(...matchKnownCompaniesSafely(nonSkillHeaderLines.join('\n')));
 
   for (let i = 0; i < expLines.length; i++) {
-    const line = expLines[i];
+    const rawLine = expLines[i];
+    const line = rawLine.replace(/^[•\-*\s]+/, '').trim();
     if (
-      /^[•\-*|]$/.test(line) ||
-      /^[•\-*]/.test(line) ||
+      !line ||
+      line === '|' ||
+      /^[a-z]/.test(line) || // wrapped continuation of a previous sentence (e.g. "systems, SQL")
       /^(technologies|skills|tools|tech\s*stack)\b/i.test(line) ||
       ACTION_VERB_START.test(line) ||
       line.endsWith('.')
     ) {
       continue;
+    }
+
+    // Explicit company+work-mode pattern: "Rishihood University Remote • Sonipat Haryana"
+    if (/\b(on-site|onsite|remote|hybrid)\b/i.test(line)) {
+      const companyBeforeMode = stripLocationSuffix(cleanEntityName(line));
+      if (isPlausibleCompany(companyBeforeMode)) {
+        found.push(companyBeforeMode);
+        continue;
+      }
     }
 
     const withoutDates = cleanEntityName(line);
@@ -452,10 +463,11 @@ function extractPastCompanies(sections: Record<ResumeSection, string[]>): string
     }
 
     // Pattern C: Two-line header ("Line i: Role" followed by "Line i+1: Company" or vice versa)
-    const nextLine = expLines[i + 1];
+    const rawNext = expLines[i + 1];
+    const nextLine = rawNext ? rawNext.replace(/^[•\-*\s]+/, '').trim() : '';
     if (
       nextLine &&
-      !/^[•\-*]/.test(nextLine) &&
+      !/^[a-z]/.test(nextLine) &&
       !/^(technologies|skills|tools|tech\s*stack)\b/i.test(nextLine) &&
       !ACTION_VERB_START.test(nextLine) &&
       !nextLine.endsWith('.')
@@ -591,6 +603,8 @@ function stripLocationSuffix(raw: string): string {
 
 function isPlausibleCompany(name: string): boolean {
   if (!name || name.length < 2 || name.length > 48) return false;
+  if (!/^[A-Z0-9]/.test(name)) return false; // company names start uppercase/digit (rejects "systems, SQL")
+  if (/,/.test(name) && !/,\s*(inc|llc|ltd|pvt|co|corp)\.?$/i.test(name)) return false;
   if (name.split(/\s+/).length > 5) return false;
   if (/^\d+$/.test(name)) return false;
   if (ACTION_VERB_START.test(name)) return false;

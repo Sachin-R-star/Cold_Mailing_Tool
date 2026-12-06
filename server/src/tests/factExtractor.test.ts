@@ -101,20 +101,16 @@ test('extractFactsFromInput accurately extracts Sachin Rajput resume (companies,
 
       WORK EXPERIENCES
       |
-      •
-      Software Devloper | Internship Jun 2026 - Aug 2026
+      • Software Devloper | Internship Jun 2026 - Aug 2026
       Pricium.store On-site • Bangalore
       Contributed to a real-world project by testing API responses and correcting errors.
+      systems, SQL
       Technologies / Skills Used : next.js, fastAPI, Python, AWS, microsoft azure, typescript, react.js, proxy servers, Docker
-      |
-      •
-      Global Leadership & System Thinking Trainee | Internship Jul 2025 - Dec 2025
+      • Global Leadership & System Thinking Trainee | Internship Jul 2025 - Dec 2025
       Rishihood University Remote • Sonipat Haryana
       Passed the System Thinking assessment.
       Technologies / Skills Used : System Thinking, Root Cause Analysis
-      |
-      •
-      Leadership Scholar | Internship Jun 2023 - Aug 2023
+      • Leadership Scholar | Internship Jun 2023 - Aug 2023
       Competitive Mindset Institute Remote • USA
       Completed a technical and leadership-focused project.
       Technologies / Skills Used : Leadership, Communication
