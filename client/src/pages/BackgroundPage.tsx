@@ -155,19 +155,46 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Add your background</h1>
-          <p className="page-subtitle">
-            Upload your CV or fill in your profile. We match you with 24 curated Indian startup
+      <div className="hero-card">
+        <div style={{ flex: '1 1 480px' }}>
+          <span className="pill pill-accent" style={{ marginBottom: 10 }}>
+            Indian Startup Outreach · 24 Curated Founders
+          </span>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: 26,
+              fontWeight: 700,
+              letterSpacing: '-0.025em',
+              color: 'var(--text-primary)',
+            }}
+          >
+            Add your background
+          </h1>
+          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)', maxWidth: 560 }}>
+            Upload your CV or fill in your profile. We match you with curated Indian startup
             founders based on shared colleges, skills, and ecosystems.
           </p>
+          <div style={{ marginTop: 14 }}>
+            <button type="button" className="btn btn-primary" onClick={loadSampleCandidate}>
+              <Sparkles size={15} />
+              Load Sample Candidate (1-Click Demo)
+            </button>
+          </div>
         </div>
 
-        <button type="button" className="btn btn-secondary" onClick={loadSampleCandidate}>
-          <Sparkles size={15} color="var(--accent)" />
-          Load Sample Candidate
-        </button>
+        <img
+          src="/images/hero-outreach.jpg"
+          alt="Connecting candidates with Indian startup founders"
+          style={{
+            width: 240,
+            height: 150,
+            objectFit: 'cover',
+            borderRadius: 10,
+            border: '1px solid var(--border)',
+            flexShrink: 0,
+          }}
+        />
       </div>
 
       {errorMsg && (

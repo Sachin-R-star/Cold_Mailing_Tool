@@ -116,11 +116,13 @@ export function FounderProfilePage({
             <FounderAvatar name={founder.founderName} sector={founder.sector} size={56} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <h1 className="page-title">{founder.founderName}</h1>
+                <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--text-primary)' }}>
+                  {founder.founderName}
+                </h1>
                 <span className="pill pill-neutral">{founder.role}</span>
               </div>
-              <div className="page-subtitle" style={{ fontSize: 15 }}>
-                <strong>{founder.startupName}</strong> · {founder.sector} · {founder.stage} ·{' '}
+              <div style={{ marginTop: 4, fontSize: 14.5, color: 'var(--text-muted)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>{founder.startupName}</strong> · {founder.sector} · {founder.stage} ·{' '}
                 {founder.city}
               </div>
             </div>

@@ -40,8 +40,10 @@ export function Layout({
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header
         style={{
-          background: '#ffffff',
-          borderBottom: '1px solid var(--border)',
+          background: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.5)',
+          boxShadow: '0 2px 12px rgba(4, 47, 46, 0.1)',
           position: 'sticky',
           top: 0,
           zIndex: 30,

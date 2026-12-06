@@ -64,17 +64,42 @@ export function MatchesPage({
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Step 2 · Find the right founders</h1>
-          <p className="page-subtitle">
+      <div className="hero-card">
+        <div style={{ flex: '1 1 480px' }}>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: 26,
+              fontWeight: 700,
+              letterSpacing: '-0.025em',
+              color: 'var(--text-primary)',
+            }}
+          >
+            Step 2 · Find the right founders
+          </h1>
+          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)', maxWidth: 560 }}>
             Indian startup founders ranked by shared alma mater, overlapping skills, prior
             company circles, and sector/city fit.
           </p>
+          <div style={{ marginTop: 14 }}>
+            <button type="button" className="btn btn-secondary" onClick={onEditBackground}>
+              Edit Background
+            </button>
+          </div>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={onEditBackground}>
-          Edit Background
-        </button>
+
+        <img
+          src="/images/startup-network.jpg"
+          alt="Indian startup founder network illustration"
+          style={{
+            width: 240,
+            height: 140,
+            objectFit: 'cover',
+            borderRadius: 10,
+            border: '1px solid var(--border)',
+            flexShrink: 0,
+          }}
+        />
       </div>
 
       <div
