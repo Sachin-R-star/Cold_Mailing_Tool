@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { ExtractedFacts, StartupSector, StartupStage, UserProfile } from '@proofr/shared';
 import { ArrowRight, FileText, Plus, Sparkles, Upload, X } from 'lucide-react';
 import { api } from '../api/client';
+import { HeroCarousel } from '../components/HeroCarousel';
 
 const SECTORS: StartupSector[] = [
   'AI & Agents',
@@ -156,7 +157,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
   return (
     <form onSubmit={handleSubmit}>
       <div className="hero-card">
-        <div style={{ flex: '1 1 480px' }}>
+        <div style={{ flex: '0 1 460px' }}>
           <span className="pill pill-amber" style={{ marginBottom: 12 }}>
             <span
               style={{
@@ -172,16 +173,16 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           <h1 className="hero-title">
             Add your <span className="gradient-text">background</span>
           </h1>
-          <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: 560 }}>
+          <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: 460 }}>
             Upload your CV or fill in your profile. We match you with curated Indian startup
             founders based on shared colleges, skills, and ecosystems.
           </p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 16, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 16, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary" onClick={loadSampleCandidate}>
               <Sparkles size={15} />
               Load Sample Candidate (1-Click Demo)
             </button>
-            <div style={{ display: 'flex', gap: 12, fontSize: 12.5, color: 'var(--text-muted)', fontWeight: 500 }}>
+            <div style={{ display: 'flex', gap: 10, fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
               <span>✓ Zero API keys</span>
               <span>✓ Live MX check</span>
               <span>✓ Safe test-send</span>
@@ -189,19 +190,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           </div>
         </div>
 
-        <img
-          src="/images/hero-outreach.jpg"
-          alt="Connecting candidates with Indian startup founders"
-          style={{
-            width: 256,
-            height: 160,
-            objectFit: 'cover',
-            borderRadius: 12,
-            border: '1px solid var(--border)',
-            boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
-            flexShrink: 0,
-          }}
-        />
+        <HeroCarousel />
       </div>
 
       {errorMsg && (

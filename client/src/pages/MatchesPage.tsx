@@ -4,6 +4,7 @@ import { ArrowRight, MapPin, Search, UserCheck } from 'lucide-react';
 import { api } from '../api/client';
 import { CommonalityList } from '../components/CommonalityList';
 import { FounderAvatar } from '../components/FounderAvatar';
+import { HeroCarousel } from '../components/HeroCarousel';
 import { ScoreBadge } from '../components/ScoreBadge';
 
 interface MatchesPageProps {
@@ -65,14 +66,14 @@ export function MatchesPage({
   return (
     <div>
       <div className="hero-card">
-        <div style={{ flex: '1 1 480px' }}>
+        <div style={{ flex: '0 1 460px' }}>
           <span className="pill pill-accent" style={{ marginBottom: 10 }}>
             Ranked by Common Ground
           </span>
           <h1 className="hero-title">
             Find the <span className="gradient-text">right founders</span>
           </h1>
-          <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: 560 }}>
+          <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: 460 }}>
             Indian startup founders ranked by shared alma mater, overlapping skills, prior
             company circles, and sector/city fit.
           </p>
@@ -83,19 +84,7 @@ export function MatchesPage({
           </div>
         </div>
 
-        <img
-          src="/images/startup-network.jpg"
-          alt="Indian startup founder network illustration"
-          style={{
-            width: 256,
-            height: 150,
-            objectFit: 'cover',
-            borderRadius: 12,
-            border: '1px solid var(--border)',
-            boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
-            flexShrink: 0,
-          }}
-        />
+        <HeroCarousel />
       </div>
 
       <div
