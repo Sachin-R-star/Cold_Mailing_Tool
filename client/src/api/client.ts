@@ -10,6 +10,47 @@ import type {
   UserProfile,
 } from '@proofr/shared';
 
+const PROFILE_STORAGE_KEY = 'founderreach_profile_v1';
+const OUTREACH_STORAGE_KEY = 'founderreach_outreach_v1';
+
+export function getCachedProfile(): UserProfile | null {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as UserProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedProfile(profile: UserProfile | null): void {
+  try {
+    if (profile) {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    } else {
+      localStorage.removeItem(PROFILE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+export function getCachedOutreach(): OutreachRecord[] {
+  try {
+    const raw = localStorage.getItem(OUTREACH_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as OutreachRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function setCachedOutreach(records: OutreachRecord[]): void {
+  try {
+    localStorage.setItem(OUTREACH_STORAGE_KEY, JSON.stringify(records));
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     headers: options?.body instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
@@ -36,15 +77,18 @@ export const api = {
     );
   },
 
-  saveProfile: (
+  saveProfile: async (
     payload: Omit<UserProfile, 'id' | 'updatedAt' | 'extractedFacts'> & {
       extractedFacts?: ExtractedFacts;
     },
-  ) =>
-    request<{ profile: UserProfile }>('/api/profile', {
+  ) => {
+    const res = await request<{ profile: UserProfile }>('/api/profile', {
       method: 'POST',
       body: JSON.stringify(payload),
-    }),
+    });
+    setCachedProfile(res.profile);
+    return res;
+  },
 
   getStartups: () =>
     request<{
@@ -53,6 +97,20 @@ export const api = {
     }>('/api/startups'),
 
   getMatches: (params?: { sector?: string; stage?: string; city?: string; q?: string }) => {
+    const cachedProfile = getCachedProfile();
+    if (cachedProfile) {
+      return request<{ matches: FounderMatch[]; profile: UserProfile }>('/api/matches', {
+        method: 'POST',
+        body: JSON.stringify({
+          profile: cachedProfile,
+          sector: params?.sector,
+          stage: params?.stage,
+          city: params?.city,
+          q: params?.q,
+        }),
+      });
+    }
+
     const search = new URLSearchParams();
     if (params?.sector && params.sector !== 'All') search.set('sector', params.sector);
     if (params?.stage && params.stage !== 'All') search.set('stage', params.stage);
@@ -64,8 +122,16 @@ export const api = {
     );
   },
 
-  getMatchByFounderId: (founderId: string) =>
-    request<{ match: FounderMatch }>(`/api/matches/${encodeURIComponent(founderId)}`),
+  getMatchByFounderId: (founderId: string) => {
+    const cachedProfile = getCachedProfile();
+    if (cachedProfile) {
+      return request<{ match: FounderMatch }>(`/api/matches/${encodeURIComponent(founderId)}`, {
+        method: 'POST',
+        body: JSON.stringify({ profile: cachedProfile }),
+      });
+    }
+    return request<{ match: FounderMatch }>(`/api/matches/${encodeURIComponent(founderId)}`);
+  },
 
   verifyFounderEmail: (founderId: string) =>
     request<{ verification: EmailVerificationResult }>(
@@ -75,12 +141,12 @@ export const api = {
   generateDraft: (founderId: string, angle: EmailAngle) =>
     request<{ draft: GeneratedEmailDraft; match: FounderMatch }>('/api/email-writer/draft', {
       method: 'POST',
-      body: JSON.stringify({ founderId, angle }),
+      body: JSON.stringify({ founderId, angle, profile: getCachedProfile() ?? undefined }),
     }),
 
   listOutreach: () => request<{ records: OutreachRecord[] }>('/api/outreach'),
 
-  sendTestOrSaveDraft: (payload: {
+  sendTestOrSaveDraft: async (payload: {
     founderId: string;
     testRecipientEmail: string;
     targetInferredEmail: string;
@@ -88,20 +154,46 @@ export const api = {
     subject: string;
     body: string;
     saveAsDraftOnly?: boolean;
-  }) =>
-    request<{ record: OutreachRecord }>('/api/outreach/send-test', {
+  }) => {
+    const res = await request<{ record: OutreachRecord }>('/api/outreach/send-test', {
       method: 'POST',
       body: JSON.stringify(payload),
-    }),
+    });
+    const next = [res.record, ...getCachedOutreach().filter((r) => r.id !== res.record.id)];
+    setCachedOutreach(next);
+    return res;
+  },
 
-  updateOutreach: (id: string, patch: { status?: OutreachStatus; notes?: string }) =>
-    request<{ record: OutreachRecord }>(`/api/outreach/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    }),
+  updateOutreach: async (id: string, patch: { status?: OutreachStatus; notes?: string }) => {
+    try {
+      const res = await request<{ record: OutreachRecord }>(`/api/outreach/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      });
+      setCachedOutreach(
+        getCachedOutreach().map((r) => (r.id === id ? res.record : r)),
+      );
+      return res;
+    } catch (err) {
+      // If serverless cold-started and lost /tmp record, update browser cache cleanly
+      const cached = getCachedOutreach().find((r) => r.id === id);
+      if (cached) {
+        const updated: OutreachRecord = { ...cached, ...patch, updatedAt: new Date().toISOString() };
+        setCachedOutreach(getCachedOutreach().map((r) => (r.id === id ? updated : r)));
+        return { record: updated };
+      }
+      throw err;
+    }
+  },
 
-  deleteOutreach: (id: string) =>
-    request<{ ok: boolean }>(`/api/outreach/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteOutreach: async (id: string) => {
+    setCachedOutreach(getCachedOutreach().filter((r) => r.id !== id));
+    try {
+      return await request<{ ok: boolean }>(`/api/outreach/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+    } catch {
+      return { ok: true };
+    }
+  },
 };

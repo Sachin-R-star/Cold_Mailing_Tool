@@ -44,6 +44,15 @@ npm run build
 
 ---
 
+## Deploy to Vercel (One-Click Full-Stack Hosting)
+
+This repository includes `vercel.json` and a serverless Express entry at `api/index.mjs`:
+1. Import `https://github.com/Sachin-R-star/Cold_Mailing_Tool.git` in Vercel (leave **Framework Preset** as *Other* — `vercel.json` handles build & routing automatically).
+2. Deploy — no environment variables or API keys are required (`ASSIGNMENT_SAFE_MODE` defaults to `true`, and browser `localStorage` keeps profile/outreach state resilient across serverless cold starts).
+3. *(Optional)* Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` in Vercel Project Environment Variables if you want test sends delivered to a real Gmail/SMTP inbox instead of Ethereal preview links.
+
+---
+
 ## Repository Structure (Easy to Read & Extend)
 
 ```text

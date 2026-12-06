@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { OutreachRecord, UserProfile } from '@proofr/shared';
-import { api } from './api/client';
+import {
+  api,
+  getCachedOutreach,
+  getCachedProfile,
+  setCachedOutreach,
+  setCachedProfile,
+} from './api/client';
 import { Layout, type AppStep } from './components/Layout';
 import { BackgroundPage } from './pages/BackgroundPage';
 import { MatchesPage } from './pages/MatchesPage';
@@ -18,23 +24,38 @@ export function App() {
   const refreshOutreach = useCallback(async () => {
     try {
       const res = await api.listOutreach();
-      setOutreachRecords(res.records);
+      if (res.records.length > 0) {
+        setOutreachRecords(res.records);
+        setCachedOutreach(res.records);
+      } else {
+        setOutreachRecords(getCachedOutreach());
+      }
     } catch {
-      // Ignore refresh error on initial empty state
+      setOutreachRecords(getCachedOutreach());
     }
   }, []);
 
   useEffect(() => {
     Promise.all([api.getProfile(), api.listOutreach()])
       .then(([profileRes, outreachRes]) => {
-        if (profileRes.profile) {
-          setProfile(profileRes.profile);
+        const activeProfile = profileRes.profile ?? getCachedProfile();
+        if (activeProfile) {
+          setProfile(activeProfile);
+          setCachedProfile(activeProfile);
           setStep('matches');
         }
-        setOutreachRecords(outreachRes.records);
+        const activeOutreach =
+          outreachRes.records.length > 0 ? outreachRes.records : getCachedOutreach();
+        setOutreachRecords(activeOutreach);
+        setCachedOutreach(activeOutreach);
       })
       .catch(() => {
-        // Initial boot with empty state is fine
+        const cachedProfile = getCachedProfile();
+        if (cachedProfile) {
+          setProfile(cachedProfile);
+          setStep('matches');
+        }
+        setOutreachRecords(getCachedOutreach());
       })
       .finally(() => setBooting(false));
   }, []);
@@ -96,7 +117,11 @@ export function App() {
           defaultTestEmail={profile.email}
           onBackToProfile={() => setStep('profile')}
           onSentOrSaved={(record) => {
-            setOutreachRecords((prev) => [record, ...prev.filter((r) => r.id !== record.id)]);
+            setOutreachRecords((prev) => {
+              const next = [record, ...prev.filter((r) => r.id !== record.id)];
+              setCachedOutreach(next);
+              return next;
+            });
           }}
         />
       )}

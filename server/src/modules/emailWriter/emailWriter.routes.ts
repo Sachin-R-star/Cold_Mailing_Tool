@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { EmailAngle } from '@proofr/shared';
+import type { EmailAngle, UserProfile } from '@proofr/shared';
 import { getSavedProfile } from '../../data/store.js';
 import { getFounderById } from '../startups/startups.service.js';
 import { scoreFounder } from '../matching/matching.service.js';
@@ -8,14 +8,18 @@ import { generatePersonalizedDraft } from './emailWriter.service.js';
 export const emailWriterRouter = Router();
 
 emailWriterRouter.post('/draft', async (req, res) => {
-  const { founderId, angle } = req.body as { founderId?: string; angle?: EmailAngle };
+  const { founderId, angle, profile: bodyProfile } = req.body as {
+    founderId?: string;
+    angle?: EmailAngle;
+    profile?: UserProfile;
+  };
 
   if (!founderId) {
     res.status(400).json({ error: 'founderId is required.' });
     return;
   }
 
-  const profile = await getSavedProfile();
+  const profile = bodyProfile ?? (await getSavedProfile());
   if (!profile) {
     res.status(400).json({ error: 'Complete Step 1 (Add your background) first.' });
     return;
