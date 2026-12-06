@@ -13,6 +13,10 @@
     "./factExtractor": {
       "types": "./dist/factExtractor.d.ts",
       "default": "./dist/factExtractor.js"
+    },
+    "./localEngine": {
+      "types": "./dist/localEngine.d.ts",
+      "default": "./dist/localEngine.js"
     }
   },
   "scripts": {
