@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { OutreachRecord, OutreachStatus } from '@proofr/shared';
-import { ExternalLink, Inbox, Trash2, Users } from 'lucide-react';
+import { ExternalLink, Trash2, Users } from 'lucide-react';
 import { api } from '../api/client';
 
 const STATUSES: OutreachStatus[] = [
@@ -139,20 +139,19 @@ export function OutreachTrackerPage({
             gap: 12,
           }}
         >
-          <div
+          <img
+            src="/images/empty-outreach.jpg"
+            alt="Empty outreach inbox illustration"
             style={{
-              width: 48,
-              height: 48,
+              width: 180,
+              height: 120,
+              objectFit: 'cover',
               borderRadius: 12,
-              background: 'var(--accent-soft)',
-              color: 'var(--accent)',
-              display: 'grid',
-              placeItems: 'center',
+              border: '1px solid var(--border)',
+              marginBottom: 4,
             }}
-          >
-            <Inbox size={24} />
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' }}>
+          />
+          <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--text-primary)' }}>
             No outreach logged yet
           </div>
           <p style={{ margin: 0, maxWidth: 420, fontSize: 14, color: 'var(--text-muted)' }}>

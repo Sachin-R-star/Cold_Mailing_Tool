@@ -3,6 +3,7 @@ import type { FounderMatch } from '@proofr/shared';
 import { ArrowRight, MapPin, Search, UserCheck } from 'lucide-react';
 import { api } from '../api/client';
 import { CommonalityList } from '../components/CommonalityList';
+import { FounderAvatar } from '../components/FounderAvatar';
 import { ScoreBadge } from '../components/ScoreBadge';
 
 interface MatchesPageProps {
@@ -154,42 +155,45 @@ export function MatchesPage({
                   alignItems: 'center',
                 }}
               >
-                <div style={{ flex: '1 1 520px', minWidth: 260 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--mono)',
-                        fontSize: 12,
-                        color: 'var(--text-muted)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      #{idx + 1}
-                    </span>
-                    <strong style={{ fontSize: 17 }}>{founder.founderName}</strong>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
-                      {founder.role} @ <strong>{founder.startupName}</strong>
-                    </span>
-                    <span className="pill pill-neutral">{founder.sector}</span>
-                    <span className="pill pill-neutral">{founder.stage}</span>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 12,
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      <MapPin size={12} /> {founder.city}
-                    </span>
+                <div style={{ flex: '1 1 520px', minWidth: 260, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+                  <FounderAvatar name={founder.founderName} sector={founder.sector} size={46} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <span
+                        style={{
+                          fontFamily: 'var(--mono)',
+                          fontSize: 12,
+                          color: 'var(--highlight)',
+                          fontWeight: 600,
+                        }}
+                      >
+                        #{idx + 1}
+                      </span>
+                      <strong style={{ fontSize: 17 }}>{founder.founderName}</strong>
+                      <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
+                        {founder.role} @ <strong>{founder.startupName}</strong>
+                      </span>
+                      <span className="pill pill-neutral">{founder.sector}</span>
+                      <span className="pill pill-neutral">{founder.stage}</span>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          fontSize: 12,
+                          color: 'var(--text-muted)',
+                        }}
+                      >
+                        <MapPin size={12} /> {founder.city}
+                      </span>
+                    </div>
+
+                    <p style={{ margin: '8px 0 12px', fontSize: 14, color: 'var(--text-secondary)' }}>
+                      {founder.oneLiner}
+                    </p>
+
+                    <CommonalityList items={match.commonalities} />
                   </div>
-
-                  <p style={{ margin: '8px 0 10px', fontSize: 14, color: 'var(--text-secondary)' }}>
-                    {founder.oneLiner}
-                  </p>
-
-                  <CommonalityList items={match.commonalities} />
                 </div>
 
                 <div

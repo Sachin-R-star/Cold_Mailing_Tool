@@ -1,25 +1,31 @@
 :root {
-  --bg: #f8fafc;
+  --bg: #faf9f6;
   --bg-card: #ffffff;
-  --bg-muted: #f1f5f9;
-  --border: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --placeholder: #94a3b8;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eef2ff;
+  --bg-muted: #f4f2ec;
+  --border: #e7e5e0;
+  --border-strong: #d6d3cb;
+  --text-primary: #14181f;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --placeholder: #9ca3af;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --accent-border: #99f6e4;
+  --highlight: #ea580c;
+  --highlight-soft: #fff7ed;
+  --highlight-border: #fed7aa;
   --emerald: #059669;
   --emerald-soft: #ecfdf5;
   --amber: #d97706;
   --amber-soft: #fffbeb;
   --danger: #dc2626;
-  --radius-card: 12px;
-  --radius-input: 8px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-card: 14px;
+  --radius-input: 9px;
+  --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.04), 0 1px 3px rgba(20, 24, 31, 0.03);
+  --shadow-md: 0 6px 20px rgba(15, 118, 110, 0.08);
+  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -31,7 +37,7 @@ body {
   font-family: var(--font);
   background: var(--bg);
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -74,9 +80,9 @@ button {
 .page-title {
   margin: 0;
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
 }
 
@@ -93,6 +99,19 @@ button {
   box-shadow: var(--shadow-sm);
 }
 
+.hero-banner {
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 58%, #fff7ed 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -105,11 +124,12 @@ button {
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -120,6 +140,16 @@ button {
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-accent-warm {
+  background: var(--highlight);
+  color: #ffffff;
+}
+
+.btn-accent-warm:hover:not(:disabled) {
+  background: #c2410c;
 }
 
 .btn-secondary {
@@ -130,6 +160,7 @@ button {
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--bg-muted);
+  border-color: var(--border-strong);
 }
 
 .btn-emerald {
@@ -152,6 +183,7 @@ button {
   font-size: 14px;
   color: var(--text-primary);
   background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .textarea {
@@ -165,6 +197,7 @@ button {
   color: var(--text-primary);
   background: #ffffff;
   resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .input::placeholder,
@@ -176,8 +209,9 @@ button {
 .input:focus,
 .textarea:focus,
 .select:focus {
-  outline: 2px solid rgba(79, 70, 229, 0.18);
+  outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
 
 .pill {
@@ -189,18 +223,25 @@ button {
   font-size: 12px;
   font-weight: 600;
   border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .pill-accent {
   background: var(--accent-soft);
   color: var(--accent);
-  border-color: #c7d2fe;
+  border-color: var(--accent-border);
 }
 
 .pill-selected {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
+}
+
+.pill-warm {
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  border-color: var(--highlight-border);
 }
 
 .pill-emerald {
@@ -221,6 +262,18 @@ button {
   border-color: var(--border);
 }
 
+.founder-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -230,7 +283,7 @@ button {
 
 .sticky-card {
   position: sticky;
-  top: 112px;
+  top: 116px;
 }
 
 .stats-grid {
@@ -261,6 +314,10 @@ button {
   }
   .sticky-card {
     position: static;
+  }
+  .hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

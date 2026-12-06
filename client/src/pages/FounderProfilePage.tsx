@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { CommonalityList } from '../components/CommonalityList';
+import { FounderAvatar } from '../components/FounderAvatar';
 import { ScoreBadge } from '../components/ScoreBadge';
 
 interface FounderProfilePageProps {
@@ -111,14 +112,17 @@ export function FounderProfilePage({
             gap: 16,
           }}
         >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <h1 className="page-title">{founder.founderName}</h1>
-              <span className="pill pill-neutral">{founder.role}</span>
-            </div>
-            <div className="page-subtitle" style={{ fontSize: 15 }}>
-              <strong>{founder.startupName}</strong> · {founder.sector} · {founder.stage} ·{' '}
-              {founder.city}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <FounderAvatar name={founder.founderName} sector={founder.sector} size={56} />
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <h1 className="page-title">{founder.founderName}</h1>
+                <span className="pill pill-neutral">{founder.role}</span>
+              </div>
+              <div className="page-subtitle" style={{ fontSize: 15 }}>
+                <strong>{founder.startupName}</strong> · {founder.sector} · {founder.stage} ·{' '}
+                {founder.city}
+              </div>
             </div>
           </div>
 

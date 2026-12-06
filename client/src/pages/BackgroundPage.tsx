@@ -155,19 +155,36 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="page-header">
-        <div>
+      <div className="hero-banner">
+        <div style={{ flex: '1 1 480px' }}>
+          <span className="pill pill-warm" style={{ marginBottom: 12 }}>
+            India Startup Edition · 24 Curated Founders
+          </span>
           <h1 className="page-title">Step 1 · Add your background</h1>
-          <p className="page-subtitle">
+          <p className="page-subtitle" style={{ maxWidth: 580 }}>
             Upload a CV or share a few answers. We extract your real education, past companies,
-            skills, and interests to rank Indian startup founders you share context with.
+            skills, and interests to rank Indian startup founders you genuinely share context with.
           </p>
+          <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-accent-warm" onClick={loadSampleCandidate}>
+              <Sparkles size={15} />
+              Load Sample Candidate (1-Click Demo)
+            </button>
+          </div>
         </div>
 
-        <button type="button" className="btn btn-secondary" onClick={loadSampleCandidate}>
-          <Sparkles size={15} color="var(--accent)" />
-          Load Sample Candidate
-        </button>
+        <img
+          src="/images/hero-outreach.jpg"
+          alt="Connecting candidates with Indian startup founders"
+          style={{
+            width: 240,
+            height: 156,
+            objectFit: 'cover',
+            borderRadius: 12,
+            border: '1px solid var(--border)',
+            flexShrink: 0,
+          }}
+        />
       </div>
 
       {errorMsg && (

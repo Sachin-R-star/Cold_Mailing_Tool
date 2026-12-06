@@ -11,7 +11,7 @@ export function ScoreBadge({ score, breakdown, showBreakdown = false }: ScoreBad
     score >= 65
       ? { bg: 'var(--emerald-soft)', border: '#a7f3d0', text: 'var(--emerald)', label: 'Strong Fit' }
       : score >= 35
-        ? { bg: 'var(--accent-soft)', border: '#c7d2fe', text: 'var(--accent)', label: 'Good Fit' }
+        ? { bg: 'var(--accent-soft)', border: 'var(--accent-border)', text: 'var(--accent)', label: 'Good Fit' }
         : { bg: 'var(--bg-muted)', border: 'var(--border)', text: 'var(--text-secondary)', label: 'Explore' };
 
   return (

@@ -62,15 +62,16 @@ export function Layout({
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div
               style={{
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 borderRadius: 10,
-                background: 'var(--accent)',
+                background: 'linear-gradient(135deg, #0f766e 0%, #115e59 70%, #ea580c 140%)',
                 color: '#ffffff',
                 display: 'grid',
                 placeItems: 'center',
-                fontWeight: 700,
+                fontWeight: 800,
                 fontSize: 15,
+                letterSpacing: '-0.02em',
               }}
             >
               FR
@@ -80,14 +81,14 @@ export function Layout({
                 style={{
                   fontWeight: 700,
                   fontSize: 16,
-                  letterSpacing: '-0.01em',
+                  letterSpacing: '-0.015em',
                   color: 'var(--text-primary)',
                 }}
               >
                 FounderReach India
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Personalized startup outreach · Inspired by Mapped
+                Curated Indian startup outreach · Zero API keys
               </div>
             </div>
           </div>
@@ -133,7 +134,7 @@ export function Layout({
                   borderRadius: 8,
                   background: isActive ? 'var(--accent-soft)' : 'transparent',
                   color: isActive ? 'var(--accent)' : 'var(--text-muted)',
-                  borderColor: isActive ? '#c7d2fe' : 'transparent',
+                  borderColor: isActive ? 'var(--accent-border)' : 'transparent',
                   whiteSpace: 'nowrap',
                 }}
               >
