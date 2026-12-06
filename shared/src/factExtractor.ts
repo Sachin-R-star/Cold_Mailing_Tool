@@ -1,10 +1,38 @@
 import type { ExtractedFacts, StartupSector } from './types.js';
 
-/**
- * Known institutions, companies, skills, cities, and sector keywords used for
- * zero-API-key deterministic extraction. Easy to extend by adding entries here.
- */
-const EDUCATION_PATTERNS: Array<{ pattern: RegExp; canonical: string }> = [
+type ResumeSection =
+  | 'header'
+  | 'summary'
+  | 'education'
+  | 'experience'
+  | 'projects'
+  | 'skills'
+  | 'interests'
+  | 'other';
+
+const SECTION_HEADER_RULES: Array<{ section: ResumeSection; pattern: RegExp }> = [
+  { section: 'education', pattern: /^(education|academic\s*background|academics|qualifications?)\b/i },
+  {
+    section: 'experience',
+    pattern:
+      /^(work\s*experience|professional\s*experience|experience|internships?|employment(\s*history)?|career\s*history)\b/i,
+  },
+  { section: 'projects', pattern: /^(projects?|personal\s*projects?|key\s*projects?|academic\s*projects?)\b/i },
+  {
+    section: 'skills',
+    pattern:
+      /^(technical\s*skills|skills|core\s*competencies|tech\s*stack|tools\s*(&|and)\s*technologies|technologies)\b/i,
+  },
+  { section: 'interests', pattern: /^(interests?|areas\s*of\s*interest|hobbies|domains?)\b/i },
+  { section: 'summary', pattern: /^(summary|profile|about(\s*me)?|objective)\b/i },
+  {
+    section: 'other',
+    pattern:
+      /^(achievements?|awards?|certifications?|publications?|leadership|extracurricular|positions?\s*of\s*responsibility|hackathons?)\b/i,
+  },
+];
+
+const CANONICAL_EDUCATION: Array<{ pattern: RegExp; canonical: string }> = [
   { pattern: /\bIIT\s*Bombay\b|\bIITB\b/i, canonical: 'IIT Bombay' },
   { pattern: /\bIIT\s*Delhi\b|\bIITD\b/i, canonical: 'IIT Delhi' },
   { pattern: /\bIIT\s*Madras\b|\bIITM\b/i, canonical: 'IIT Madras' },
@@ -13,24 +41,35 @@ const EDUCATION_PATTERNS: Array<{ pattern: RegExp; canonical: string }> = [
   { pattern: /\bIIT\s*Roorkee\b|\bIITR\b/i, canonical: 'IIT Roorkee' },
   { pattern: /\bIIT\s*Guwahati\b|\bIITG\b/i, canonical: 'IIT Guwahati' },
   { pattern: /\bIIT\s*BHU\b|\bIIT[\s-]*Varanasi\b/i, canonical: 'IIT BHU' },
+  { pattern: /\bIIT\s*(Hyderabad|Indore|Patna|Mandi|Ropar|Jodhpur|Bhubaneswar|Gandhinagar|Tirupati)\b/i, canonical: 'IIT' },
   { pattern: /\bBITS\s*Pilani\b|\bBITS\s*Goa\b|\bBITS\s*Hyderabad\b/i, canonical: 'BITS Pilani' },
   { pattern: /\bIIIT\s*Hyderabad\b|\bIIITH\b/i, canonical: 'IIIT Hyderabad' },
   { pattern: /\bIIIT\s*Bangalore\b|\bIIITB\b/i, canonical: 'IIIT Bangalore' },
-  { pattern: /\bNIT\s*Trichy\b|\bNIT\s*Surathkal\b|\bNIT\s*Warangal\b|\bNIT\b/i, canonical: 'NIT' },
+  { pattern: /\bIIIT\s*Delhi\b|\bIIITD\b/i, canonical: 'IIIT Delhi' },
+  { pattern: /\bIIIT\s*Allahabad\b|\bIIITA\b/i, canonical: 'IIIT Allahabad' },
+  { pattern: /\bNIT\s*(Trichy|Tiruchirappalli|Surathkal|Warangal|Calicut|Rourkela|Allahabad|Jaipur|Kurukshetra|Silchar|Hamirpur|Durgapur|Bhopal)\b/i, canonical: 'NIT' },
   { pattern: /\bPES\s*University\b|\bPESIT\b/i, canonical: 'PES University' },
   { pattern: /\bVIT\b|\bVellore\s*Institute\s*of\s*Technology\b/i, canonical: 'VIT' },
-  { pattern: /\bSASTRA\b/i, canonical: 'SASTRA University' },
+  { pattern: /\bSASTRA(\s*University)?\b/i, canonical: 'SASTRA University' },
   { pattern: /\bVJTI\b/i, canonical: 'VJTI Mumbai' },
   { pattern: /\bDTU\b|\bDelhi\s*Technological\s*University\b/i, canonical: 'DTU' },
-  { pattern: /\bNSUT\b|\bNSIT\b/i, canonical: 'NSUT' },
-  { pattern: /\bSRM\b|\bManipal\b|\bMIT\s*Manipal\b/i, canonical: 'Manipal / SRM' },
+  { pattern: /\bNSUT\b|\bNSIT\b|\bNetaji\s*Subhas\b/i, canonical: 'NSUT' },
+  { pattern: /\bCOEP\b|\bCollege\s*of\s*Engineering\s*Pune\b/i, canonical: 'COEP Pune' },
+  { pattern: /\bRVCE\b|\bR\.?V\.?\s*College\s*of\s*Engineering\b/i, canonical: 'RVCE Bengaluru' },
+  { pattern: /\bDAIICT\b/i, canonical: 'DAIICT' },
+  { pattern: /\bThapar(\s*Institute)?\b/i, canonical: 'Thapar Institute' },
+  { pattern: /\bSRM(\s*Institute|\s*University)?\b/i, canonical: 'SRM' },
+  { pattern: /\bManipal(\s*Institute)?\b|\bMIT\s*Manipal\b/i, canonical: 'Manipal' },
+  { pattern: /\bJadavpur\s*University\b/i, canonical: 'Jadavpur University' },
+  { pattern: /\bAnna\s*University\b/i, canonical: 'Anna University' },
+  { pattern: /\bDelhi\s*University\b|\bUniversity\s*of\s*Delhi\b/i, canonical: 'Delhi University' },
   { pattern: /\bIIM\s*(Ahmedabad|Bangalore|Calcutta|Lucknow|Kozhikode|Indore)\b/i, canonical: 'IIM' },
   { pattern: /\bStanford(\s*University)?\b/i, canonical: 'Stanford University' },
   { pattern: /\bETH\s*Zurich\b/i, canonical: 'ETH Zurich' },
   { pattern: /\bColumbia\s*University\b/i, canonical: 'Columbia University' },
 ];
 
-const COMPANY_LIST = [
+const KNOWN_COMPANIES = [
   'Google',
   'Microsoft',
   'Microsoft Research',
@@ -47,6 +86,13 @@ const COMPANY_LIST = [
   'CRED',
   'Meesho',
   'PhonePe',
+  'Paytm',
+  'Juspay',
+  'Zeta',
+  'Ola',
+  'Nykaa',
+  'Lenskart',
+  'Delhivery',
   'Sarvam AI',
   'BrowserStack',
   'Hasura',
@@ -55,8 +101,16 @@ const COMPANY_LIST = [
   'Atlassian',
   'Goldman Sachs',
   'JPMorgan',
+  'Morgan Stanley',
   'McKinsey',
   'BCG',
+  'TCS',
+  'Infosys',
+  'Wipro',
+  'Accenture',
+  'Cognizant',
+  'Capgemini',
+  'Deloitte',
 ];
 
 const SKILL_KEYWORDS = [
@@ -64,34 +118,69 @@ const SKILL_KEYWORDS = [
   'JavaScript',
   'Python',
   'Go',
+  'Golang',
   'Rust',
   'Java',
   'C++',
+  'C#',
+  'Kotlin',
+  'Swift',
+  'SQL',
+  'HTML',
+  'CSS',
   'React',
+  'React Native',
   'Next.js',
+  'Vue.js',
+  'Angular',
   'Node.js',
+  'Express.js',
+  'FastAPI',
+  'Django',
+  'Flask',
+  'Spring Boot',
+  'Flutter',
+  'Tailwind CSS',
   'GraphQL',
+  'REST APIs',
+  'WebSockets',
   'PostgreSQL',
+  'MySQL',
   'MongoDB',
   'Redis',
+  'Supabase',
+  'Firebase',
+  'Prisma',
   'Docker',
   'Kubernetes',
   'AWS',
   'GCP',
+  'Azure',
+  'Linux',
+  'Git',
+  'CI/CD',
   'PyTorch',
+  'TensorFlow',
+  'Scikit-learn',
+  'LangChain',
   'LLMs',
   'AI Agents',
   'Agentic Workflows',
   'LLMOps',
+  'RAG',
   'NLP',
   'Speech AI',
   'Computer Vision',
+  'Machine Learning',
+  'Deep Learning',
   'Distributed Systems',
   'Microservices',
+  'System Design',
   'APIs',
   'Open Source',
   'Developer Tools',
   'Product Design',
+  'Figma',
   'Product Management',
   'Full-Stack',
   'Growth',
@@ -105,24 +194,32 @@ const SKILL_KEYWORDS = [
 ];
 
 const INTEREST_KEYWORDS: Array<{ keyword: RegExp; label: string }> = [
-  { keyword: /\b(ai\s*agents?|agentic|llm|generative\s*ai|genai)\b/i, label: 'AI & Agents' },
-  { keyword: /\b(developer\s*tools?|devtools|sdk|api|open[\s-]source|cli)\b/i, label: 'Developer Tools' },
+  { keyword: /\b(ai\s*agents?|agentic|llm|generative\s*ai|genai|machine\s*learning)\b/i, label: 'AI & Agents' },
+  { keyword: /\b(developer\s*tools?|devtools|sdk|open[\s-]source|cli)\b/i, label: 'Developer Tools' },
   { keyword: /\b(fintech|payments?|upi|wealth|banking|credit)\b/i, label: 'Fintech' },
   { keyword: /\b(saas|b2b|workflow\s*automation|crm|compliance)\b/i, label: 'SaaS' },
-  { keyword: /\b(health|clinical|medical|wearables?|wellness)\b/i, label: 'HealthTech' },
+  { keyword: /\b(health\s*tech|clinical|medical|wearables?|wellness)\b/i, label: 'HealthTech' },
   { keyword: /\b(consumer|quick\s*commerce|d2c|social|creator)\b/i, label: 'Consumer' },
-  { keyword: /\b(space|satellite|aerospace|rocket|deeptech|robotics)\b/i, label: 'SpaceTech & DeepTech' },
-  { keyword: /\b(ev|electric\s*vehicle|climate|battery|energy)\b/i, label: 'EV & Climate' },
+  { keyword: /\b(space\s*tech|satellite|aerospace|rocket|deeptech|robotics)\b/i, label: 'SpaceTech & DeepTech' },
+  { keyword: /\b(ev|electric\s*vehicle|climate\s*tech|battery|clean\s*energy)\b/i, label: 'EV & Climate' },
 ];
 
 const CITY_PATTERNS: Array<{ pattern: RegExp; canonical: string }> = [
   { pattern: /\b(bengaluru|bangalore|blr)\b/i, canonical: 'Bengaluru' },
   { pattern: /\bmumbai\b/i, canonical: 'Mumbai' },
-  { pattern: /\b(delhi|ncr|gurugram|gurgaon|noida)\b/i, canonical: 'Delhi NCR' },
+  { pattern: /\b(delhi|new\s*delhi|ncr|gurugram|gurgaon|noida)\b/i, canonical: 'Delhi NCR' },
   { pattern: /\bchennai\b/i, canonical: 'Chennai' },
   { pattern: /\bhyderabad\b/i, canonical: 'Hyderabad' },
   { pattern: /\bpune\b/i, canonical: 'Pune' },
+  { pattern: /\bkolkata\b/i, canonical: 'Kolkata' },
+  { pattern: /\bahmedabad\b/i, canonical: 'Ahmedabad' },
 ];
+
+const ROLE_WORD_PATTERN =
+  /\b(intern|engineer|developer|programmer|analyst|manager|lead|architect|designer|scientist|researcher|associate|consultant|founder|co-founder|cto|ceo|trainee|fellow|sde|swe)\b/i;
+
+const DATE_RANGE_PATTERN =
+  /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{2,4}|\d{1,2}\/\d{4}|\b(?:19|20)\d{2})\s*(?:[-–—to]+\s*(?:present|current|now|till\s*date|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{2,4}|\d{1,2}\/\d{4}|(?:19|20)\d{2}))?/gi;
 
 export interface FactExtractionInput {
   rawCvText: string;
@@ -132,39 +229,20 @@ export interface FactExtractionInput {
 }
 
 /**
- * Extracts structured, deduplicated user facts from CV text and form answers.
- * Zero external API calls — fast, deterministic, and 100% transparent.
+ * Section-aware resume fact extractor.
+ * Splits the resume into Education, Experience, Projects, Skills, and Interests so
+ * project descriptions never pollute Past Companies and unlisted colleges/startups
+ * are extracted cleanly without any external LLM API keys.
  */
 export function extractFactsFromInput(input: FactExtractionInput): ExtractedFacts {
-  const combinedText = [input.rawCvText, input.quickPitch ?? ''].join('\n');
+  const sections = splitResumeSections(input.rawCvText);
+  const combinedAll = [input.rawCvText, input.quickPitch ?? ''].join('\n');
 
-  const education = matchPatternList(combinedText, EDUCATION_PATTERNS);
-
-  // Also grab generic degree keywords if no named college matched
-  if (education.length === 0) {
-    const degreeMatch = combinedText.match(/\b(B\.?Tech|M\.?Tech|B\.?E\.?|MBA|B\.?Sc|M\.?Sc|BCA|MCA|PhD)\b/i);
-    if (degreeMatch) {
-      education.push(degreeMatch[1]);
-    }
-  }
-
-  const pastCompanies = matchKeywordList(combinedText, COMPANY_LIST);
-  const skills = matchKeywordList(combinedText, SKILL_KEYWORDS);
-
-  const detectedInterests = matchPatternList(combinedText, INTEREST_KEYWORDS.map((item) => ({
-    pattern: item.keyword,
-    canonical: item.label,
-  })));
-  const interests = dedupeStrings([
-    ...(input.preferredSectors ?? []),
-    ...detectedInterests,
-  ]);
-
-  const detectedCities = matchPatternList(combinedText, CITY_PATTERNS);
-  const cities = dedupeStrings([
-    ...(input.preferredCities ?? []),
-    ...detectedCities,
-  ]);
+  const education = extractEducation(sections);
+  const pastCompanies = extractPastCompanies(sections);
+  const skills = extractSkills(sections, combinedAll);
+  const interests = extractInterests(sections, combinedAll, input.preferredSectors);
+  const cities = extractCities(sections, combinedAll, input.preferredCities);
 
   return {
     education,
@@ -175,20 +253,270 @@ export function extractFactsFromInput(input: FactExtractionInput): ExtractedFact
   };
 }
 
-function matchPatternList(
-  text: string,
-  patterns: Array<{ pattern: RegExp; canonical: string }>,
-): string[] {
+function splitResumeSections(rawText: string): Record<ResumeSection, string[]> {
+  const buckets: Record<ResumeSection, string[]> = {
+    header: [],
+    summary: [],
+    education: [],
+    experience: [],
+    projects: [],
+    skills: [],
+    interests: [],
+    other: [],
+  };
+
+  let current: ResumeSection = 'header';
+  const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const cleanedForHeader = line.replace(/[:\-–—|•*#]+$/g, '').replace(/^#+\s*/, '').trim();
+    if (cleanedForHeader.length <= 42) {
+      const matchedHeader = SECTION_HEADER_RULES.find((r) => r.pattern.test(cleanedForHeader));
+      if (matchedHeader) {
+        current = matchedHeader.section;
+        // If line had inline content after colon (e.g. "Skills: Python, React"), keep remainder
+        const colonIdx = line.indexOf(':');
+        if (colonIdx > -1 && line.slice(colonIdx + 1).trim()) {
+          buckets[current].push(line.slice(colonIdx + 1).trim());
+        }
+        continue;
+      }
+    }
+
+    buckets[current].push(line);
+  }
+
+  return buckets;
+}
+
+function extractEducation(sections: Record<ResumeSection, string[]>): string[] {
+  const eduLines =
+    sections.education.length > 0 ? sections.education : sections.header.slice(0, 6);
+  const eduText = eduLines.join('\n');
+
   const found: string[] = [];
-  for (const { pattern, canonical } of patterns) {
-    if (pattern.test(text)) {
+
+  // 1. Canonical named institutions inside education section
+  for (const { pattern, canonical } of CANONICAL_EDUCATION) {
+    if (pattern.test(eduText)) {
       found.push(canonical);
     }
   }
+
+  // 2. General university / institute / college line parser for unlisted schools
+  const institutionHint =
+    /\b(university|institute\s+of\s+technology|college\s+of\s+engineering|institute|college|school\s+of|polytechnic|academy)\b/i;
+
+  for (const line of eduLines) {
+    if (/^[•\-*]/.test(line)) continue; // skip bullet coursework lines
+    if (!institutionHint.test(line)) continue;
+
+    // Split on pipe or comma to isolate the institution segment
+    const segments = line.split(/[|•]/).map((s) => s.trim());
+    for (const seg of segments) {
+      if (!institutionHint.test(seg)) continue;
+      const cleaned = cleanEntityName(seg)
+        .replace(/,?\s*(cgpa|gpa|percentage|score|grade).*$/i, '')
+        .replace(/\b(b\.?tech|m\.?tech|b\.?e\.?|mba|b\.?sc|m\.?sc|bca|mca|ph\.?d)\b.*$/i, '')
+        .replace(/,\s*(india|bengaluru|bangalore|mumbai|delhi|chennai|hyderabad|pune|vellore)\b.*$/i, '')
+        .trim();
+
+      if (cleaned.length >= 4 && cleaned.length <= 75) {
+        const alreadyCovered = found.some(
+          (f) =>
+            cleaned.toLowerCase().includes(f.toLowerCase()) ||
+            f.toLowerCase().includes(cleaned.toLowerCase()),
+        );
+        if (!alreadyCovered) {
+          found.push(cleaned);
+        }
+      }
+    }
+  }
+
+  // 3. Fallback to degree only if no college/university name was found
+  if (found.length === 0) {
+    const degreeMatch = eduText.match(
+      /\b(B\.?Tech|M\.?Tech|B\.?E\.?|MBA|B\.?Sc|M\.?Sc|BCA|MCA|Ph\.?D)\b/i,
+    );
+    if (degreeMatch) {
+      found.push(degreeMatch[1]);
+    }
+  }
+
   return dedupeStrings(found);
 }
 
-function matchKeywordList(text: string, keywords: string[]): string[] {
+function extractPastCompanies(sections: Record<ResumeSection, string[]>): string[] {
+  const expLines = sections.experience;
+  if (expLines.length === 0) {
+    // Only if there is no explicit Experience section, scan summary/header (never projects)
+    const fallbackText = [...sections.header, ...sections.summary].join('\n');
+    return matchKnownList(fallbackText, KNOWN_COMPANIES);
+  }
+
+  const found: string[] = [];
+  const expText = expLines.join('\n');
+
+  // 1. Known companies mentioned inside Experience section
+  found.push(...matchKnownList(expText, KNOWN_COMPANIES));
+
+  // 2. Structured role/company header lines inside Experience (skipping bullet descriptions)
+  for (let i = 0; i < expLines.length; i++) {
+    const line = expLines[i];
+    if (/^[•\-*]/.test(line)) continue; // skip achievement bullets
+
+    const withoutDates = cleanEntityName(line);
+    if (!withoutDates) continue;
+
+    // Pattern A: "Role at Company" or "Role @ Company"
+    const atMatch = withoutDates.match(/^(.+?)\s+(?:at|@)\s+(.+)$/i);
+    if (atMatch) {
+      const candidate = stripLocationSuffix(atMatch[2]);
+      if (isPlausibleCompany(candidate)) {
+        found.push(candidate);
+        continue;
+      }
+    }
+
+    // Pattern B: Delimited "Left | Right" or "Left — Right" or "Left - Right" or "Left, Right"
+    const parts = withoutDates
+      .split(/\s*(?:\||—|–|\s-\s)\s*/)
+      .map((p) => stripLocationSuffix(p))
+      .filter(Boolean);
+
+    if (parts.length >= 2) {
+      const nonRoleParts = parts.filter((p) => !ROLE_WORD_PATTERN.test(p) && isPlausibleCompany(p));
+      if (nonRoleParts.length > 0) {
+        found.push(nonRoleParts[0]);
+        continue;
+      }
+    }
+
+    // Pattern C: Two-line header ("Line i: Role" followed by "Line i+1: Company" or vice versa)
+    const nextLine = expLines[i + 1];
+    if (nextLine && !/^[•\-*]/.test(nextLine)) {
+      const nextClean = stripLocationSuffix(cleanEntityName(nextLine));
+      if (ROLE_WORD_PATTERN.test(withoutDates) && !ROLE_WORD_PATTERN.test(nextClean)) {
+        if (isPlausibleCompany(nextClean)) {
+          found.push(nextClean);
+          i++;
+          continue;
+        }
+      }
+      if (!ROLE_WORD_PATTERN.test(withoutDates) && ROLE_WORD_PATTERN.test(nextClean)) {
+        if (isPlausibleCompany(withoutDates)) {
+          found.push(withoutDates);
+          i++;
+          continue;
+        }
+      }
+    }
+  }
+
+  return dedupeStrings(found);
+}
+
+function extractSkills(sections: Record<ResumeSection, string[]>, fullText: string): string[] {
+  const found: string[] = [];
+
+  // 1. Parse explicit Skills section items ("Languages: Python, TypeScript | Tools: Docker")
+  for (const line of sections.skills) {
+    const withoutPrefix = line.replace(/^[A-Za-z\s/&]+:\s*/, '');
+    const tokens = withoutPrefix
+      .split(/[,|•/]/)
+      .map((t) => t.replace(/^[•\-*\s]+|\s+$/g, '').trim())
+      .filter((t) => t.length >= 2 && t.length <= 32 && !/\d{4}/.test(t));
+
+    for (const token of tokens) {
+      // Match against canonical skill casing if known, otherwise keep clean token
+      const canonical = SKILL_KEYWORDS.find((k) => k.toLowerCase() === token.toLowerCase());
+      found.push(canonical ?? token);
+    }
+  }
+
+  // 2. Also scan full resume against known technical skills dictionary
+  found.push(...matchKnownList(fullText, SKILL_KEYWORDS));
+
+  return dedupeStrings(found);
+}
+
+function extractInterests(
+  sections: Record<ResumeSection, string[]>,
+  combinedAll: string,
+  preferredSectors?: StartupSector[],
+): string[] {
+  const found: string[] = [...(preferredSectors ?? [])];
+
+  // Explicit items in Interests section
+  for (const line of sections.interests) {
+    const cleaned = line.replace(/^[•\-*\s]+/, '').trim();
+    const parts = cleaned.split(/[,|•]/).map((p) => p.trim()).filter(Boolean);
+    for (const part of parts) {
+      if (part.length >= 2 && part.length <= 36) {
+        found.push(part);
+      }
+    }
+  }
+
+  // Mapped sector interests
+  for (const { keyword, label } of INTEREST_KEYWORDS) {
+    if (keyword.test(combinedAll)) {
+      found.push(label);
+    }
+  }
+
+  return dedupeStrings(found);
+}
+
+function extractCities(
+  sections: Record<ResumeSection, string[]>,
+  combinedAll: string,
+  preferredCities?: string[],
+): string[] {
+  const found: string[] = [...(preferredCities ?? [])];
+  const headerAndExp = [...sections.header, ...sections.experience, combinedAll].join('\n');
+
+  for (const { pattern, canonical } of CITY_PATTERNS) {
+    if (pattern.test(headerAndExp)) {
+      found.push(canonical);
+    }
+  }
+
+  return dedupeStrings(found);
+}
+
+function cleanEntityName(raw: string): string {
+  return raw
+    .replace(DATE_RANGE_PATTERN, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s,|•\-–—]+|[\s,|•\-–—]+$/g, '')
+    .trim();
+}
+
+function stripLocationSuffix(raw: string): string {
+  return raw
+    .replace(
+      /,?\s*\b(india|bengaluru|bangalore|mumbai|delhi|new\s*delhi|gurugram|gurgaon|noida|chennai|hyderabad|pune|kolkata|remote|hybrid|on-site)\b.*$/i,
+      '',
+    )
+    .replace(/^[\s,|•\-–—]+|[\s,|•\-–—]+$/g, '')
+    .trim();
+}
+
+function isPlausibleCompany(name: string): boolean {
+  if (!name || name.length < 2 || name.length > 55) return false;
+  if (/^\d+$/.test(name)) return false;
+  if (ROLE_WORD_PATTERN.test(name) && name.split(/\s+/).length <= 3) return false;
+  if (/^(present|current|remote|hybrid|full-time|part-time|internship)$/i.test(name)) return false;
+  return true;
+}
+
+function matchKnownList(text: string, keywords: string[]): string[] {
   const found: string[] = [];
   for (const kw of keywords) {
     const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
