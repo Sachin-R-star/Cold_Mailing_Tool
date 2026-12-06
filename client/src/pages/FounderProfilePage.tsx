@@ -11,6 +11,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { getLocalFounderById, buildLocalEmailVerification } from '@proofr/shared/localEngine';
 import { CommonalityList } from '../components/CommonalityList';
 import { FounderAvatar } from '../components/FounderAvatar';
 import { ScoreBadge } from '../components/ScoreBadge';
@@ -34,17 +35,17 @@ export function FounderProfilePage({
 
   useEffect(() => {
     let active = true;
+    const localFounder = getLocalFounderById(founderId);
+    if (localFounder) {
+      setVerification(buildLocalEmailVerification(localFounder));
+    }
     setLoading(true);
-    setVerification(null);
 
-    Promise.all([
-      api.getMatchByFounderId(founderId),
-      api.verifyFounderEmail(founderId),
-    ])
-      .then(([matchRes, emailRes]) => {
+    api
+      .getMatchByFounderId(founderId)
+      .then((matchRes) => {
         if (!active) return;
         setMatch(matchRes.match);
-        setVerification(emailRes.verification);
         setError(null);
       })
       .catch((err) => {
@@ -54,6 +55,14 @@ export function FounderProfilePage({
       .finally(() => {
         if (active) setLoading(false);
       });
+
+    // Silently upgrade with live DNS MX check in background without blocking page render
+    api
+      .verifyFounderEmail(founderId)
+      .then((emailRes) => {
+        if (active) setVerification(emailRes.verification);
+      })
+      .catch(() => {});
 
     return () => {
       active = false;

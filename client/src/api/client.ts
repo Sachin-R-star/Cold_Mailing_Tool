@@ -71,11 +71,20 @@ export function setCachedOutreach(records: OutreachRecord[]): void {
   }
 }
 
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: options?.body instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
-    ...options,
-  });
+async function request<T>(url: string, options?: RequestInit, timeoutMs = 4500): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: options?.body instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      ...options,
+    });
+  } finally {
+    window.clearTimeout(timer);
+  }
 
   const rawText = await res.text();
   let data: Record<string, unknown> = {};
@@ -118,43 +127,38 @@ export const api = {
       extractedFacts?: ExtractedFacts;
     },
   ) => {
-    try {
-      const res = await request<{ profile: UserProfile }>('/api/profile', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      setCachedProfile(res.profile);
-      return res;
-    } catch (err) {
-      // Only fall back to localStorage on 5xx / network errors; rethrow 4xx validation errors
-      const msg = err instanceof Error ? err.message : '';
-      if (msg && !msg.includes('500') && !msg.includes('FUNCTION_INVOCATION_FAILED') && !msg.includes('Failed to fetch')) {
-        throw err;
-      }
-      const fallbackProfile: UserProfile = {
-        id: 'active-user',
-        fullName: payload.fullName.trim(),
-        email: payload.email.trim(),
-        currentRole: payload.currentRole.trim(),
-        targetRole: payload.targetRole.trim(),
-        targetRoles: payload.targetRoles,
-        preferredSectors: payload.preferredSectors,
-        preferredStages: payload.preferredStages,
-        preferredCities: payload.preferredCities,
-        quickPitch: payload.quickPitch.trim(),
-        rawCvText: payload.rawCvText.trim(),
-        extractedFacts: payload.extractedFacts ?? {
-          education: [],
-          pastCompanies: [],
-          skills: [],
-          interests: [],
-          cities: [],
-        },
-        updatedAt: new Date().toISOString(),
-      };
-      setCachedProfile(fallbackProfile);
-      return { profile: fallbackProfile };
-    }
+    const immediateProfile: UserProfile = {
+      id: 'active-user',
+      fullName: payload.fullName.trim(),
+      email: payload.email.trim(),
+      currentRole: payload.currentRole.trim(),
+      targetRole: payload.targetRole.trim(),
+      targetRoles: payload.targetRoles,
+      preferredSectors: payload.preferredSectors,
+      preferredStages: payload.preferredStages,
+      preferredCities: payload.preferredCities,
+      quickPitch: payload.quickPitch.trim(),
+      rawCvText: payload.rawCvText.trim(),
+      extractedFacts: payload.extractedFacts ?? {
+        education: [],
+        pastCompanies: [],
+        skills: [],
+        interests: [],
+        cities: [],
+      },
+      updatedAt: new Date().toISOString(),
+    };
+
+    // Save locally immediately so navigation to Step 2 is 0ms instant, and sync server in background
+    setCachedProfile(immediateProfile);
+    void request<{ profile: UserProfile }>('/api/profile', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+      .then((res) => setCachedProfile(res.profile))
+      .catch(() => {});
+
+    return { profile: immediateProfile };
   },
 
   getStartups: () =>
@@ -165,86 +169,59 @@ export const api = {
 
   getMatches: async (params?: { sector?: string; stage?: string; city?: string; q?: string }) => {
     const cachedProfile = getCachedProfile();
-    try {
-      if (cachedProfile) {
-        return await request<{ matches: FounderMatch[]; profile: UserProfile }>('/api/matches', {
-          method: 'POST',
-          body: JSON.stringify({
-            profile: cachedProfile,
-            sector: params?.sector,
-            stage: params?.stage,
-            city: params?.city,
-            q: params?.q,
-          }),
-        });
-      }
-
-      const search = new URLSearchParams();
-      if (params?.sector && params.sector !== 'All') search.set('sector', params.sector);
-      if (params?.stage && params.stage !== 'All') search.set('stage', params.stage);
-      if (params?.city && params.city !== 'All') search.set('city', params.city);
-      if (params?.q) search.set('q', params.q);
-      const qs = search.toString();
-      return await request<{ matches: FounderMatch[]; profile: UserProfile }>(
-        `/api/matches${qs ? `?${qs}` : ''}`,
-      );
-    } catch (err) {
-      if (cachedProfile && isServerUnavailableError(err)) {
-        const startups = filterLocalStartups(params ?? {});
-        return { matches: rankFoundersLocally(cachedProfile, startups), profile: cachedProfile };
-      }
-      throw err;
+    if (cachedProfile) {
+      // Pure deterministic matching: compute instantly in <1ms with zero network wait
+      const startups = filterLocalStartups(params ?? {});
+      return { matches: rankFoundersLocally(cachedProfile, startups), profile: cachedProfile };
     }
+
+    const search = new URLSearchParams();
+    if (params?.sector && params.sector !== 'All') search.set('sector', params.sector);
+    if (params?.stage && params.stage !== 'All') search.set('stage', params.stage);
+    if (params?.city && params.city !== 'All') search.set('city', params.city);
+    if (params?.q) search.set('q', params.q);
+    const qs = search.toString();
+    return request<{ matches: FounderMatch[]; profile: UserProfile }>(
+      `/api/matches${qs ? `?${qs}` : ''}`,
+    );
   },
 
   getMatchByFounderId: async (founderId: string) => {
     const cachedProfile = getCachedProfile();
-    try {
-      if (cachedProfile) {
-        return await request<{ match: FounderMatch }>(`/api/matches/${encodeURIComponent(founderId)}`, {
-          method: 'POST',
-          body: JSON.stringify({ profile: cachedProfile }),
-        });
-      }
-      return await request<{ match: FounderMatch }>(`/api/matches/${encodeURIComponent(founderId)}`);
-    } catch (err) {
-      const founder = getLocalFounderById(founderId);
-      if (cachedProfile && founder && isServerUnavailableError(err)) {
-        return { match: scoreFounderLocally(cachedProfile, founder) };
-      }
-      throw err;
+    const localFounder = getLocalFounderById(founderId);
+    if (cachedProfile && localFounder) {
+      return { match: scoreFounderLocally(cachedProfile, localFounder) };
     }
+    return request<{ match: FounderMatch }>(`/api/matches/${encodeURIComponent(founderId)}`);
   },
 
   verifyFounderEmail: async (founderId: string) => {
     try {
       return await request<{ verification: EmailVerificationResult }>(
         `/api/email-finder/${encodeURIComponent(founderId)}`,
+        undefined,
+        2200,
       );
-    } catch (err) {
+    } catch {
       const founder = getLocalFounderById(founderId);
-      if (founder && isServerUnavailableError(err)) {
+      if (founder) {
         return { verification: buildLocalEmailVerification(founder) };
       }
-      throw err;
+      throw new Error(`Founder "${founderId}" not found.`);
     }
   },
 
   generateDraft: async (founderId: string, angle: EmailAngle) => {
     const cachedProfile = getCachedProfile();
-    try {
-      return await request<{ draft: GeneratedEmailDraft; match: FounderMatch }>('/api/email-writer/draft', {
-        method: 'POST',
-        body: JSON.stringify({ founderId, angle, profile: cachedProfile ?? undefined }),
-      });
-    } catch (err) {
-      const founder = getLocalFounderById(founderId);
-      if (cachedProfile && founder && isServerUnavailableError(err)) {
-        const match = scoreFounderLocally(cachedProfile, founder);
-        return { draft: generateDraftLocally(cachedProfile, match, angle), match };
-      }
-      throw err;
+    const localFounder = getLocalFounderById(founderId);
+    if (cachedProfile && localFounder) {
+      const match = scoreFounderLocally(cachedProfile, localFounder);
+      return { draft: generateDraftLocally(cachedProfile, match, angle), match };
     }
+    return request<{ draft: GeneratedEmailDraft; match: FounderMatch }>('/api/email-writer/draft', {
+      method: 'POST',
+      body: JSON.stringify({ founderId, angle }),
+    });
   },
 
   listOutreach: () => request<{ records: OutreachRecord[] }>('/api/outreach'),

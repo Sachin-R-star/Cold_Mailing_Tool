@@ -15,58 +15,49 @@ import { ReviewSendPage } from './pages/ReviewSendPage';
 import { OutreachTrackerPage } from './pages/OutreachTrackerPage';
 
 export function App() {
-  const [step, setStep] = useState<AppStep>('background');
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(() => getCachedProfile());
+  const [step, setStep] = useState<AppStep>(() => (getCachedProfile() ? 'matches' : 'background'));
   const [selectedFounderId, setSelectedFounderId] = useState<string | null>(null);
-  const [outreachRecords, setOutreachRecords] = useState<OutreachRecord[]>([]);
-  const [booting, setBooting] = useState(true);
+  const [outreachRecords, setOutreachRecords] = useState<OutreachRecord[]>(() =>
+    getCachedOutreach(),
+  );
 
   const refreshOutreach = useCallback(async () => {
+    setOutreachRecords(getCachedOutreach());
     try {
       const res = await api.listOutreach();
       if (res.records.length > 0) {
         setOutreachRecords(res.records);
         setCachedOutreach(res.records);
-      } else {
-        setOutreachRecords(getCachedOutreach());
       }
     } catch {
-      setOutreachRecords(getCachedOutreach());
+      // Cached localStorage records remain active
     }
   }, []);
 
+  // Non-blocking background sync with server (never delays first paint)
   useEffect(() => {
+    let active = true;
     Promise.all([api.getProfile(), api.listOutreach()])
       .then(([profileRes, outreachRes]) => {
-        const activeProfile = profileRes.profile ?? getCachedProfile();
-        if (activeProfile) {
-          setProfile(activeProfile);
-          setCachedProfile(activeProfile);
+        if (!active) return;
+        if (profileRes.profile && !getCachedProfile()) {
+          setProfile(profileRes.profile);
+          setCachedProfile(profileRes.profile);
           setStep('matches');
         }
-        const activeOutreach =
-          outreachRes.records.length > 0 ? outreachRes.records : getCachedOutreach();
-        setOutreachRecords(activeOutreach);
-        setCachedOutreach(activeOutreach);
+        if (outreachRes.records.length > 0 && getCachedOutreach().length === 0) {
+          setOutreachRecords(outreachRes.records);
+          setCachedOutreach(outreachRes.records);
+        }
       })
       .catch(() => {
-        const cachedProfile = getCachedProfile();
-        if (cachedProfile) {
-          setProfile(cachedProfile);
-          setStep('matches');
-        }
-        setOutreachRecords(getCachedOutreach());
-      })
-      .finally(() => setBooting(false));
+        // Silent background sync failure; localStorage cache is already rendered
+      });
+    return () => {
+      active = false;
+    };
   }, []);
-
-  if (booting) {
-    return (
-      <div className="container" style={{ paddingTop: 64 }}>
-        <div className="card muted">Loading FounderReach India...</div>
-      </div>
-    );
-  }
 
   return (
     <Layout
@@ -79,22 +70,22 @@ export function App() {
       {step === 'background' && (
         <BackgroundPage
           initialProfile={profile}
-          onSaved={(saved) => {
-            setProfile(saved);
+          onSaved={(savedProfile) => {
+            setProfile(savedProfile);
             setStep('matches');
           }}
         />
       )}
 
-      {step === 'matches' && profile && (
+      {step === 'matches' && (
         <MatchesPage
           onEditBackground={() => setStep('background')}
-          onSelectProfile={(founderId) => {
-            setSelectedFounderId(founderId);
+          onSelectProfile={(id) => {
+            setSelectedFounderId(id);
             setStep('profile');
           }}
-          onDirectDraft={(founderId) => {
-            setSelectedFounderId(founderId);
+          onDirectDraft={(id) => {
+            setSelectedFounderId(id);
             setStep('review');
           }}
         />
@@ -104,17 +95,17 @@ export function App() {
         <FounderProfilePage
           founderId={selectedFounderId}
           onBack={() => setStep('matches')}
-          onDraftEmail={(founderId) => {
-            setSelectedFounderId(founderId);
+          onDraftEmail={(id) => {
+            setSelectedFounderId(id);
             setStep('review');
           }}
         />
       )}
 
-      {step === 'review' && selectedFounderId && profile && (
+      {step === 'review' && selectedFounderId && (
         <ReviewSendPage
           founderId={selectedFounderId}
-          defaultTestEmail={profile.email}
+          defaultTestEmail={profile?.email ?? ''}
           onBackToProfile={() => setStep('profile')}
           onSentOrSaved={(record) => {
             setOutreachRecords((prev) => {
@@ -122,6 +113,7 @@ export function App() {
               setCachedOutreach(next);
               return next;
             });
+            setStep('tracker');
           }}
         />
       )}

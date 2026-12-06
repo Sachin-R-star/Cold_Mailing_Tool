@@ -1,4 +1,4 @@
-﻿import type { StartupFounderRecord } from './types.js';
+import type { StartupFounderRecord } from './types.js';
 
 export const INDIAN_STARTUPS: StartupFounderRecord[] = [
   {

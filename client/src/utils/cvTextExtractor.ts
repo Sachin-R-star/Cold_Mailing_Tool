@@ -1,8 +1,3 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-
 interface PositionedTextItem {
   str: string;
   x: number;
@@ -13,7 +8,7 @@ interface PositionedTextItem {
 
 /**
  * Extracts line-accurate plain text from a PDF, TXT, or Markdown CV directly in the browser.
- * Handles both single-column and two-column PDF layouts so left/right sections never interleave.
+ * Lazy-loads `pdfjs-dist` only when a PDF file is actually uploaded so initial page load stays fast.
  */
 export async function extractCvTextInBrowser(file: File): Promise<string> {
   const lowerName = file.name.toLowerCase();
@@ -22,6 +17,12 @@ export async function extractCvTextInBrowser(file: File): Promise<string> {
   if (!isPdf) {
     return normalizeLines(await file.text());
   }
+
+  const [pdfjsLib, workerModule] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
 
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
@@ -61,8 +62,6 @@ export async function extractCvTextInBrowser(file: File): Promise<string> {
 function extractPageLines(items: PositionedTextItem[], pageWidth: number): string[] {
   if (items.length === 0) return [];
 
-  // Detect two-column layout: if substantial items start past 45% width AND
-  // there are few items spanning across the center gutter (42%..54% of pageWidth)
   const midX = pageWidth * 0.48;
   const leftItems = items.filter((it) => it.x + it.width * 0.5 < midX);
   const rightItems = items.filter((it) => it.x >= midX * 0.92);
@@ -74,7 +73,6 @@ function extractPageLines(items: PositionedTextItem[], pageWidth: number): strin
     crossingItems.length <= Math.max(3, Math.floor(items.length * 0.05));
 
   if (isTwoColumn) {
-    // Keep full-width header (top 18% of page) first, then left column, then right column
     const maxY = Math.max(...items.map((i) => i.y));
     const headerThreshold = maxY - 120;
     const headerItems = items.filter((it) => it.y >= headerThreshold);
