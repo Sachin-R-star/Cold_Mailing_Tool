@@ -373,7 +373,7 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 24px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .grid-2 {

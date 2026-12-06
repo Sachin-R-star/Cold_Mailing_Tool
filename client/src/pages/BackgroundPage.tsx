@@ -730,7 +730,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
               onRemove={(v) => removeFact('interests', v)}
             />
 
-            <div style={{ marginTop: 'auto', paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+            <div style={{ paddingTop: 14, borderTop: '1px solid var(--border)' }}>
               <button
                 type="submit"
                 className="btn btn-primary"
