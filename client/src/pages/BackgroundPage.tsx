@@ -19,6 +19,16 @@ const SECTORS: StartupSector[] = [
 
 const STAGES: StartupStage[] = ['Pre-Seed', 'Seed', 'Series A', 'Series B', 'Growth'];
 const CITIES = ['Bengaluru', 'Mumbai', 'Chennai', 'Delhi NCR', 'Hyderabad', 'Pune'];
+const SUGGESTED_ROLES = [
+  'Founding Engineer',
+  'Full-Stack Engineer',
+  'AI / ML Engineer',
+  'Backend Engineer',
+  'Frontend Engineer',
+  'Product Engineer',
+  'Product Manager',
+  "Founder's Office",
+];
 
 const SAMPLE_CV = `Aarav Sharma — Full-Stack & AI Product Engineer
 Education: B.Tech Computer Science, IIT Madras (2023)
@@ -37,7 +47,14 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
   const [fullName, setFullName] = useState(initialProfile?.fullName ?? '');
   const [email, setEmail] = useState(initialProfile?.email ?? '');
   const [currentRole, setCurrentRole] = useState(initialProfile?.currentRole ?? '');
-  const [targetRole, setTargetRole] = useState(initialProfile?.targetRole ?? '');
+  const [targetRoles, setTargetRoles] = useState<string[]>(
+    initialProfile?.targetRoles && initialProfile.targetRoles.length > 0
+      ? initialProfile.targetRoles
+      : initialProfile?.targetRole
+        ? [initialProfile.targetRole]
+        : [],
+  );
+  const [roleDraft, setRoleDraft] = useState('');
   const [preferredSectors, setPreferredSectors] = useState<StartupSector[]>(
     initialProfile?.preferredSectors ?? ['AI & Agents', 'Developer Tools'],
   );
@@ -89,7 +106,8 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     setFullName('Aarav Sharma');
     setEmail('aarav.test@example.com');
     setCurrentRole('Full-Stack Engineer');
-    setTargetRole('Founding Full-Stack Engineer');
+    setTargetRoles(['Founding Engineer', 'Full-Stack Engineer']);
+    setRoleDraft('');
     setPreferredSectors(['AI & Agents', 'Developer Tools', 'Fintech']);
     setPreferredStages(['Seed', 'Series A']);
     setPreferredCities(['Bengaluru']);
@@ -131,22 +149,66 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     }));
   }
 
+  function addTargetRole(role: string) {
+    const clean = role.trim();
+    if (!clean) return;
+    setTargetRoles((prev) =>
+      prev.some((r) => r.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean],
+    );
+  }
+
+  function removeTargetRole(role: string) {
+    setTargetRoles((prev) => prev.filter((r) => r !== role));
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setErrorMsg(null);
+
+    const pendingRole = roleDraft.trim();
+    const finalRoles = pendingRole
+      ? targetRoles.some((r) => r.toLowerCase() === pendingRole.toLowerCase())
+        ? targetRoles
+        : [...targetRoles, pendingRole]
+      : targetRoles;
+
+    if (!fullName.trim()) {
+      setErrorMsg('Please enter your Full Name.');
+      return;
+    }
+    if (finalRoles.length === 0) {
+      setErrorMsg('Please select or add at least one Target Role.');
+      return;
+    }
+
+    if (pendingRole) {
+      setTargetRoles(finalRoles);
+      setRoleDraft('');
+    }
+
+    setSaving(true);
     try {
+      const computedFacts = hasEditedFacts
+        ? extractedFacts
+        : extractFactsFromInput({
+            rawCvText,
+            quickPitch,
+            preferredSectors,
+            preferredCities,
+          });
+
       const { profile } = await api.saveProfile({
-        fullName,
+        fullName: fullName.trim(),
         email,
         currentRole,
-        targetRole,
+        targetRole: finalRoles.join(' / '),
+        targetRoles: finalRoles,
         preferredSectors,
         preferredStages,
         preferredCities,
         quickPitch,
         rawCvText,
-        extractedFacts: hasEditedFacts ? extractedFacts : undefined,
+        extractedFacts: computedFacts,
       });
       setExtractedFacts(profile.extractedFacts);
       onSaved(profile);
@@ -313,15 +375,78 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                 />
               </div>
               <div>
-                <label className="label" htmlFor="targetRole">Target Role *</label>
-                <input
-                  id="targetRole"
-                  className="input"
-                  required
-                  placeholder="e.g. Founding Full-Stack Engineer"
-                  value={targetRole}
-                  onChange={(e) => setTargetRole(e.target.value)}
-                />
+                <label className="label" htmlFor="targetRole">Add Custom Target Role</label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    id="targetRole"
+                    className="input"
+                    placeholder="e.g. Founding Engineer"
+                    value={roleDraft}
+                    onChange={(e) => setRoleDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addTargetRole(roleDraft);
+                        setRoleDraft('');
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ height: 42, padding: '0 12px', flexShrink: 0 }}
+                    onClick={() => {
+                      addTargetRole(roleDraft);
+                      setRoleDraft('');
+                    }}
+                  >
+                    <Plus size={15} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 14 }}>
+              <span className="label">Target Roles * (pick one or multiple)</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {SUGGESTED_ROLES.map((role) => {
+                  const active = targetRoles.some((r) => r.toLowerCase() === role.toLowerCase());
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      onClick={() => (active ? removeTargetRole(role) : addTargetRole(role))}
+                      className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {role}
+                    </button>
+                  );
+                })}
+                {targetRoles
+                  .filter(
+                    (r) => !SUGGESTED_ROLES.some((s) => s.toLowerCase() === r.toLowerCase()),
+                  )
+                  .map((customRole) => (
+                    <span key={customRole} className="pill pill-selected">
+                      {customRole}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${customRole}`}
+                        onClick={() => removeTargetRole(customRole)}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          padding: 0,
+                          display: 'inline-flex',
+                          cursor: 'pointer',
+                          color: 'inherit',
+                        }}
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
               </div>
             </div>
 

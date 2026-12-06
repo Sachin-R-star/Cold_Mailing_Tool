@@ -25,7 +25,8 @@ interface SaveProfileBody {
   fullName: string;
   email: string;
   currentRole?: string;
-  targetRole: string;
+  targetRole?: string;
+  targetRoles?: string[];
   preferredSectors?: StartupSector[];
   preferredStages?: StartupStage[];
   preferredCities?: string[];
@@ -37,8 +38,16 @@ interface SaveProfileBody {
 profileRouter.post('/', async (req, res) => {
   const body = req.body as Partial<SaveProfileBody>;
 
-  if (!body.fullName?.trim() || !body.targetRole?.trim()) {
-    res.status(400).json({ error: 'fullName and targetRole are required.' });
+  const targetRoles = Array.isArray(body.targetRoles)
+    ? dedupeStrings(body.targetRoles)
+    : body.targetRole?.trim()
+      ? [body.targetRole.trim()]
+      : [];
+
+  const primaryTargetRole = body.targetRole?.trim() || targetRoles[0] || '';
+
+  if (!body.fullName?.trim() || !primaryTargetRole) {
+    res.status(400).json({ error: 'Please enter your Full Name and at least one Target Role.' });
     return;
   }
 
@@ -70,7 +79,8 @@ profileRouter.post('/', async (req, res) => {
     fullName: body.fullName.trim(),
     email: (body.email ?? '').trim(),
     currentRole: (body.currentRole ?? '').trim(),
-    targetRole: body.targetRole.trim(),
+    targetRole: primaryTargetRole,
+    targetRoles: targetRoles.length > 0 ? targetRoles : [primaryTargetRole],
     preferredSectors,
     preferredStages,
     preferredCities,

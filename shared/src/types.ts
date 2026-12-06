@@ -57,6 +57,7 @@ export interface UserProfile {
   email: string;
   currentRole: string;
   targetRole: string;
+  targetRoles?: string[];
   preferredSectors: StartupSector[];
   preferredStages: StartupStage[];
   preferredCities: string[];
