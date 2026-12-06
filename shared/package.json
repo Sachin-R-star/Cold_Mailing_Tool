@@ -5,6 +5,16 @@
   "type": "module",
   "main": "dist/types.js",
   "types": "dist/types.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    },
+    "./factExtractor": {
+      "types": "./dist/factExtractor.d.ts",
+      "default": "./dist/factExtractor.js"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit"

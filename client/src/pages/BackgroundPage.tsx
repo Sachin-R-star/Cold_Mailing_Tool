@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { ExtractedFacts, StartupSector, StartupStage, UserProfile } from '@proofr/shared';
+import { extractFactsFromInput } from '@proofr/shared/factExtractor';
 import { ArrowRight, FileText, Plus, Sparkles, Upload, X } from 'lucide-react';
 import { api } from '../api/client';
 import { HeroCarousel } from '../components/HeroCarousel';
@@ -71,9 +72,9 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     setStatusMsg(null);
     try {
       const extractedText = await extractCvTextInBrowser(file);
-      const res = await api.extractFactsFromText(extractedText);
-      setRawCvText(res.rawCvText);
-      setExtractedFacts(res.extractedFacts);
+      const facts = extractFactsFromInput({ rawCvText: extractedText });
+      setRawCvText(extractedText);
+      setExtractedFacts(facts);
       setHasEditedFacts(true);
       setStatusMsg(`Extracted facts from ${file.name}. Review or adjust tags on the right.`);
     } catch (err) {
