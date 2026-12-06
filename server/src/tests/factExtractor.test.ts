@@ -91,3 +91,63 @@ test('extractFactsFromInput handles degree-before-college, spaced headers, and s
   assert.ok(facts.skills.includes('Go'));
   assert.ok(facts.skills.includes('Docker'));
 });
+
+test('extractFactsFromInput accurately extracts Sachin Rajput resume (companies, university, skills, no Microsoft false positive)', () => {
+  const facts = extractFactsFromInput({
+    rawCvText: `
+      Sachin Rajput
+      PROFESSIONAL SUMMARY
+      Motivated Computer Science student with hands-on experience in software development.
+
+      WORK EXPERIENCES
+      |
+      •
+      Software Devloper | Internship Jun 2026 - Aug 2026
+      Pricium.store On-site • Bangalore
+      Contributed to a real-world project by testing API responses and correcting errors.
+      Technologies / Skills Used : next.js, fastAPI, Python, AWS, microsoft azure, typescript, react.js, proxy servers, Docker
+      |
+      •
+      Global Leadership & System Thinking Trainee | Internship Jul 2025 - Dec 2025
+      Rishihood University Remote • Sonipat Haryana
+      Passed the System Thinking assessment.
+      Technologies / Skills Used : System Thinking, Root Cause Analysis
+      |
+      •
+      Leadership Scholar | Internship Jun 2023 - Aug 2023
+      Competitive Mindset Institute Remote • USA
+      Completed a technical and leadership-focused project.
+      Technologies / Skills Used : Leadership, Communication
+
+      PROJECTS
+      Real Time Collaborative WhiteBoard | Vercel Github
+      AI Based Campus Navigation System | ElevenLabs Netlify Github
+
+      SKILLS
+      Genai : Basics of Machine Learning, Generative AI, OpenAI API, ElevenLabs
+      Databases : MongoDB
+      Languages : English, Hindi
+      Tools & Platforms : Git, GitHub, VS Code, AWS (Foundations), Kubernetes, Docker
+      Web Technologies : React.js, Node.js, Express.js, Tailwind CSS, Socket.IO, REST APIs
+      Programming Languages : Java, C++, C, Objective-C
+
+      EDUCATIONS
+      Dr. A.P.J. Abdul Kalam Technical University | Lucknow, UP Oct 2023 - Oct 2027
+      B.Tech in Computer Science and Engineering CGPA : 7.6/10
+    `,
+  });
+
+  assert.deepEqual(facts.education, ['Dr. A.P.J. Abdul Kalam Technical University']);
+  assert.deepEqual(facts.pastCompanies, [
+    'Pricium.store',
+    'Rishihood University',
+    'Competitive Mindset Institute',
+  ]);
+  assert.equal(facts.pastCompanies.includes('Microsoft'), false);
+  assert.equal(facts.skills.includes('English'), false);
+  assert.equal(facts.skills.includes('Hindi'), false);
+  assert.ok(facts.skills.includes('Python'));
+  assert.ok(facts.skills.includes('TypeScript'));
+  assert.ok(facts.skills.includes('FastAPI'));
+  assert.ok(facts.cities.includes('Bengaluru'));
+});

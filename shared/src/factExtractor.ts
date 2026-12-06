@@ -13,12 +13,12 @@ type ResumeSection =
 const SECTION_HEADER_RULES: Array<{ section: ResumeSection; pattern: RegExp }> = [
   {
     section: 'education',
-    pattern: /^(education|academic\s*background|academics|qualifications?|educational\s*background)\b/i,
+    pattern: /^(educations?|academic\s*background|academics|qualifications?|educational\s*background)\b/i,
   },
   {
     section: 'experience',
     pattern:
-      /^(work\s*experience|professional\s*experience|experience|internships?|employment(\s*history)?|career\s*history)\b/i,
+      /^(work\s*experiences?|professional\s*experiences?|experiences?|internships?|employment(\s*history)?|career\s*history)\b/i,
   },
   {
     section: 'projects',
@@ -242,7 +242,7 @@ const CITY_PATTERNS: Array<{ pattern: RegExp; canonical: string }> = [
 ];
 
 const ROLE_WORD_PATTERN =
-  /\b(intern|engineer|developer|programmer|analyst|manager|lead|architect|designer|scientist|researcher|associate|consultant|founder|co-founder|cto|ceo|trainee|fellow|sde|swe)\b/i;
+  /\b(intern|internship|engineer|developer|devloper|programmer|analyst|manager|lead|architect|designer|scientist|researcher|associate|consultant|founder|co-founder|cto|ceo|trainee|fellow|scholar|sde|swe)\b/i;
 
 const ACTION_VERB_START =
   /^(built|developed|created|implemented|designed|led|worked|managed|architected|reduced|improved|automated|integrated|deployed|collaborated|engineered|maintained|optimized|launched|researched|analyzed|contributed|assisted|spearheaded|streamlined)\b/i;
@@ -398,17 +398,31 @@ function extractPastCompanies(sections: Record<ResumeSection, string[]>): string
   const expLines = sections.experience;
   if (expLines.length === 0) {
     const fallbackText = [...sections.header, ...sections.summary].join('\n');
-    return matchKnownList(fallbackText, KNOWN_COMPANIES);
+    return matchKnownCompaniesSafely(fallbackText);
   }
 
   const found: string[] = [];
-  const expText = expLines.join('\n');
-
-  found.push(...matchKnownList(expText, KNOWN_COMPANIES));
+  // Exclude "Technologies / Skills Used : ..." lines and bullet lines from company matching
+  // so "microsoft azure" never falsely extracts "Microsoft" as a past employer.
+  const nonSkillHeaderLines = expLines.filter(
+    (line) =>
+      !/^(technologies|skills|tools|tech\s*stack)\b/i.test(line) &&
+      !/^[•\-*]/.test(line) &&
+      !ACTION_VERB_START.test(line),
+  );
+  found.push(...matchKnownCompaniesSafely(nonSkillHeaderLines.join('\n')));
 
   for (let i = 0; i < expLines.length; i++) {
     const line = expLines[i];
-    if (/^[•\-*]/.test(line) || ACTION_VERB_START.test(line) || line.endsWith('.')) continue;
+    if (
+      /^[•\-*|]$/.test(line) ||
+      /^[•\-*]/.test(line) ||
+      /^(technologies|skills|tools|tech\s*stack)\b/i.test(line) ||
+      ACTION_VERB_START.test(line) ||
+      line.endsWith('.')
+    ) {
+      continue;
+    }
 
     const withoutDates = cleanEntityName(line);
     if (!withoutDates || ACTION_VERB_START.test(withoutDates)) continue;
@@ -442,6 +456,7 @@ function extractPastCompanies(sections: Record<ResumeSection, string[]>): string
     if (
       nextLine &&
       !/^[•\-*]/.test(nextLine) &&
+      !/^(technologies|skills|tools|tech\s*stack)\b/i.test(nextLine) &&
       !ACTION_VERB_START.test(nextLine) &&
       !nextLine.endsWith('.')
     ) {
@@ -470,10 +485,22 @@ function extractPastCompanies(sections: Record<ResumeSection, string[]>): string
   return dedupeStrings(found);
 }
 
+function matchKnownCompaniesSafely(text: string): string[] {
+  // Strip cloud product names like "Microsoft Azure" or "Google Cloud" before matching companies
+  const sanitized = text
+    .replace(/\bmicrosoft\s+azure\b/gi, 'azure')
+    .replace(/\bgoogle\s+(cloud|analytics|maps|workspace)\b/gi, '$1')
+    .replace(/\bamazon\s+(web\s+services|ec2|s3)\b/gi, '$1');
+  return matchKnownList(sanitized, KNOWN_COMPANIES);
+}
+
 function extractSkills(sections: Record<ResumeSection, string[]>, fullText: string): string[] {
   const found: string[] = [];
 
   for (const line of sections.skills) {
+    // Skip spoken languages lines like "Languages : English, Hindi"
+    if (/^languages\s*:/i.test(line)) continue;
+
     const withoutPrefix = line
       .replace(/^[A-Za-z\s/&]+:\s*/, '')
       .replace(/^(proficient\s+in|experience\s+with|familiar\s+with|knowledge\s+of|strong\s+in)\s+/i, '');
@@ -555,7 +582,7 @@ function cleanEntityName(raw: string): string {
 function stripLocationSuffix(raw: string): string {
   return raw
     .replace(
-      /,?\s*\b(india|bengaluru|bangalore|mumbai|delhi|new\s*delhi|gurugram|gurgaon|noida|chennai|hyderabad|pune|kolkata|remote|hybrid|on-site)\b.*$/i,
+      /,?\s*\b(india|usa|u\.s\.a\.|uk|bengaluru|bangalore|mumbai|delhi|new\s*delhi|gurugram|gurgaon|noida|sonipat|haryana|uttar\s*pradesh|lucknow|chennai|hyderabad|pune|kolkata|remote|hybrid|on-site|onsite)\b.*$/i,
       '',
     )
     .replace(/^[\s,|•\-–—]+|[\s,|•\-–—]+$/g, '')
