@@ -5,6 +5,7 @@ import type {
   GroundingCitation,
   UserProfile,
 } from '@proofr/shared';
+import { generateJsonCompletion, isAiConfigured } from '../ai/llmClient.js';
 
 /**
  * Generates a short, grounded personalized cold email built strictly from
@@ -219,4 +220,126 @@ function ensurePeriod(value: string): string {
 
 function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+interface AiDraftResponse {
+  subject?: unknown;
+  body?: unknown;
+  followUpDay4?: unknown;
+  citations?: unknown;
+}
+
+function sanitizeCitations(
+  raw: unknown,
+  fallback: GroundingCitation[],
+): GroundingCitation[] {
+  if (!Array.isArray(raw)) return fallback;
+  const parsed = raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      userFact: typeof item.userFact === 'string' ? item.userFact.trim() : '',
+      founderFact: typeof item.founderFact === 'string' ? item.founderFact.trim() : '',
+      usedInSentence: typeof item.usedInSentence === 'string' ? item.usedInSentence.trim() : '',
+    }))
+    .filter((c) => c.userFact && c.founderFact && c.usedInSentence)
+    .slice(0, 4);
+
+  return parsed.length > 0 ? parsed : fallback;
+}
+
+/**
+ * Enhances email drafting with Groq/Grok when an API key is configured while
+ * preserving strict fact-grounding and falling back cleanly to the local engine.
+ */
+export async function generatePersonalizedDraftWithOptionalAI(
+  user: UserProfile,
+  match: FounderMatch,
+  angle: EmailAngle = 'builder',
+): Promise<GeneratedEmailDraft> {
+  const baseline = generatePersonalizedDraft(user, match, angle);
+  if (!isAiConfigured()) {
+    return baseline;
+  }
+
+  const { founder, commonalities } = match;
+  const targetRolesText =
+    user.targetRoles && user.targetRoles.length > 0
+      ? user.targetRoles.join(', ')
+      : user.targetRole;
+
+  const angleGuidance =
+    angle === 'shared_roots'
+      ? 'Lead warmly with shared alumni/company ecosystem roots if present, then tie to what the candidate builds.'
+      : angle === 'direct_short'
+        ? 'Ultra-short (55-80 words), zero fluff, direct value and quick 10-min ask.'
+        : 'Lead with builder/stack fit and the candidate highlight, showing genuine understanding of the startup.';
+
+  const aiResult = await generateJsonCompletion<AiDraftResponse>({
+    temperature: 0.35,
+    maxTokens: 650,
+    systemPrompt: [
+      'You write crisp, high-signal cold emails from job/internship candidates to Indian startup founders.',
+      'STRICT GROUNDING RULE: Only state facts explicitly given in the candidate JSON or founder JSON.',
+      'Never invent funding rounds, metrics, mutual friends, or past experience.',
+      'Keep body under 115 words, human-sounding, no AI buzzwords ("delve", "tapestry", "synergy", "thrilled").',
+      'Return JSON with keys: subject (string), body (string), followUpDay4 (string, ~40-60 words), citations (array of { userFact, founderFact, usedInSentence }).',
+    ].join(' '),
+    userPrompt: JSON.stringify(
+      {
+        angle,
+        angleGuidance,
+        candidate: {
+          fullName: user.fullName,
+          currentRole: user.currentRole,
+          targetRoles: targetRolesText,
+          quickPitch: user.quickPitch,
+          extractedFacts: user.extractedFacts,
+        },
+        founder: {
+          founderName: founder.founderName,
+          role: founder.role,
+          startupName: founder.startupName,
+          city: founder.city,
+          sector: founder.sector,
+          stage: founder.stage,
+          oneLiner: founder.oneLiner,
+          founderBio: founder.founderBio,
+          education: founder.education,
+          pastCompanies: founder.pastCompanies,
+          skillsAndFocus: founder.skillsAndFocus,
+        },
+        sharedCommonalities: commonalities.map((c) => `${c.label}: ${c.detail}`),
+      },
+      null,
+      2,
+    ),
+  });
+
+  if (!aiResult) {
+    return baseline;
+  }
+
+  const subject = typeof aiResult.subject === 'string' ? aiResult.subject.trim() : '';
+  const body = typeof aiResult.body === 'string' ? aiResult.body.trim() : '';
+  const followUpDay4 =
+    typeof aiResult.followUpDay4 === 'string' ? aiResult.followUpDay4.trim() : '';
+
+  if (!subject || !body || !followUpDay4) {
+    return baseline;
+  }
+
+  const wordCount = countWords(body);
+  if (wordCount < 20 || wordCount > 160) {
+    return baseline;
+  }
+
+  return {
+    founderId: founder.id,
+    angle,
+    subject,
+    body,
+    wordCount,
+    citations: sanitizeCitations(aiResult.citations, baseline.citations),
+    followUpDay4,
+  };
 }

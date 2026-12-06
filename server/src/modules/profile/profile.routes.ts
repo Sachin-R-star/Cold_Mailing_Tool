@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import type { ExtractedFacts, StartupSector, StartupStage, UserProfile } from '@proofr/shared';
 import { getSavedProfile, saveProfile } from '../../data/store.js';
-import { dedupeStrings, extractFactsFromInput } from './factExtractor.js';
+import { extractFactsWithOptionalAI } from './aiFactExtractor.js';
+import { dedupeStrings } from './factExtractor.js';
 
 export const profileRouter = Router();
 
@@ -10,14 +11,14 @@ profileRouter.get('/', async (_req, res) => {
   res.json({ profile });
 });
 
-profileRouter.post('/extract-facts', (req, res) => {
+profileRouter.post('/extract-facts', async (req, res) => {
   const { rawCvText } = req.body as { rawCvText?: string };
   if (!rawCvText || typeof rawCvText !== 'string' || !rawCvText.trim()) {
     res.status(400).json({ error: 'CV text is empty. Please upload a readable file or paste text.' });
     return;
   }
 
-  const extractedFacts = extractFactsFromInput({ rawCvText });
+  const extractedFacts = await extractFactsWithOptionalAI({ rawCvText });
   res.json({ rawCvText: rawCvText.trim(), extractedFacts });
 });
 
@@ -57,7 +58,7 @@ profileRouter.post('/', async (req, res) => {
   const rawCvText = body.rawCvText ?? '';
   const quickPitch = body.quickPitch ?? '';
 
-  const autoExtracted = extractFactsFromInput({
+  const autoExtracted = await extractFactsWithOptionalAI({
     rawCvText,
     quickPitch,
     preferredSectors,

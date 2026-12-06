@@ -3,7 +3,7 @@ import type { EmailAngle, UserProfile } from '@proofr/shared';
 import { getSavedProfile } from '../../data/store.js';
 import { getFounderById } from '../startups/startups.service.js';
 import { scoreFounder } from '../matching/matching.service.js';
-import { generatePersonalizedDraft } from './emailWriter.service.js';
+import { generatePersonalizedDraftWithOptionalAI } from './emailWriter.service.js';
 
 export const emailWriterRouter = Router();
 
@@ -35,6 +35,6 @@ emailWriterRouter.post('/draft', async (req, res) => {
   const validAngle: EmailAngle =
     angle === 'shared_roots' || angle === 'direct_short' ? angle : 'builder';
 
-  const draft = generatePersonalizedDraft(profile, match, validAngle);
+  const draft = await generatePersonalizedDraftWithOptionalAI(profile, match, validAngle);
   res.json({ draft, match });
 });

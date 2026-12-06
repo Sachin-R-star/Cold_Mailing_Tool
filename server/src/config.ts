@@ -22,6 +22,13 @@ export const config = {
     user: process.env.SMTP_USER ?? '',
     pass: process.env.SMTP_PASS ?? '',
   },
+  ai: {
+    groqApiKey: process.env.GROQ_API_KEY?.trim() ?? '',
+    grokApiKey: process.env.GROK_API_KEY?.trim() ?? '',
+    groqModel: process.env.GROQ_MODEL?.trim() || 'llama-3.3-70b-versatile',
+    grokModel: process.env.GROK_MODEL?.trim() || 'grok-2-latest',
+    timeoutMs: Number(process.env.AI_TIMEOUT_MS ?? 8000),
+  },
   // Vercel serverless filesystem is read-only outside os.tmpdir() (/tmp)
   runtimeDataDir: isVercel
     ? path.join(os.tmpdir(), 'proofr-runtime')
