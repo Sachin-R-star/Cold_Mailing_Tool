@@ -604,6 +604,7 @@ function stripLocationSuffix(raw: string): string {
 function isPlausibleCompany(name: string): boolean {
   if (!name || name.length < 2 || name.length > 48) return false;
   if (!/^[A-Z0-9]/.test(name)) return false; // company names start uppercase/digit (rejects "systems, SQL")
+  if (/[\/]/.test(name)) return false; // rejects "Systems / SQL"
   if (/,/.test(name) && !/,\s*(inc|llc|ltd|pvt|co|corp)\.?$/i.test(name)) return false;
   if (name.split(/\s+/).length > 5) return false;
   if (/^\d+$/.test(name)) return false;
