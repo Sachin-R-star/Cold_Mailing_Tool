@@ -395,6 +395,56 @@ button {
   }
 }
 
+.nav-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(204, 251, 241, 0.72);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-tab:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-tab.is-active {
+  color: #ffffff;
+  border-bottom-color: #f59e0b;
+}
+
+.nav-tab:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.nav-step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(204, 251, 241, 0.85);
+}
+
+.nav-tab.is-active .nav-step-num {
+  background: #f59e0b;
+  color: #042f2e;
+}
+
 .label {
   display: block;
   font-size: 12px;

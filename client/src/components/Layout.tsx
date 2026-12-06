@@ -1,13 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  CheckCircle2,
-  ClipboardList,
-  Mail,
-  ShieldCheck,
-  Sparkles,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export type AppStep = 'background' | 'matches' | 'profile' | 'review' | 'tracker';
 
@@ -20,12 +12,12 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-const STEPS: Array<{ id: AppStep; num: number; label: string; icon: typeof Sparkles }> = [
-  { id: 'background', num: 1, label: 'Background', icon: Sparkles },
-  { id: 'matches', num: 2, label: 'Founders', icon: Users },
-  { id: 'profile', num: 3, label: 'Profile', icon: UserCheck },
-  { id: 'review', num: 4, label: 'Email', icon: Mail },
-  { id: 'tracker', num: 5, label: 'Tracker', icon: ClipboardList },
+const STEPS: Array<{ id: AppStep; code: string; label: string }> = [
+  { id: 'background', code: '01', label: 'Background' },
+  { id: 'matches', code: '02', label: 'Founders' },
+  { id: 'profile', code: '03', label: 'Profile' },
+  { id: 'review', code: '04', label: 'Compose' },
+  { id: 'tracker', code: '05', label: 'Tracker' },
 ];
 
 export function Layout({
@@ -40,10 +32,9 @@ export function Layout({
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header
         style={{
-          background: 'rgba(255, 255, 255, 0.96)',
-          backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.5)',
-          boxShadow: '0 2px 12px rgba(4, 47, 46, 0.1)',
+          background: '#042f2e',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 4px 20px rgba(2, 24, 23, 0.22)',
           position: 'sticky',
           top: 0,
           zIndex: 30,
@@ -52,43 +43,64 @@ export function Layout({
         <div
           className="container"
           style={{
-            minHeight: 64,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 16,
+            gap: 24,
             flexWrap: 'wrap',
-            paddingTop: 8,
-            paddingBottom: 8,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                background: 'var(--brand)',
-                color: '#ffffff',
-                display: 'grid',
-                placeItems: 'center',
-                fontWeight: 800,
-                fontSize: 13,
-                letterSpacing: '-0.02em',
-              }}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 0' }}>
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 36 36"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              FR
+              <path
+                d="M18 2L32 10V26L18 34L4 26V10L18 2Z"
+                fill="#0A8276"
+                stroke="#5EEAD4"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M11 19.5L24.5 12L19.5 25L16.5 19.8L11 19.5Z"
+                fill="#FFFFFF"
+              />
+              <circle cx="25.5" cy="11.5" r="2.5" fill="#F59E0B" />
+            </svg>
+
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 700,
+                  fontSize: 18,
+                  letterSpacing: '-0.03em',
+                  color: '#ffffff',
+                }}
+              >
+                Founder<span style={{ color: '#5eead4' }}>Reach</span>
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--mono)',
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  color: '#fcd34d',
+                  border: '1px solid rgba(252, 211, 77, 0.35)',
+                  background: 'rgba(245, 158, 11, 0.12)',
+                  padding: '2px 6px',
+                  borderRadius: 4,
+                }}
+              >
+                IN
+              </span>
             </div>
-            <span
-              style={{
-                fontWeight: 700,
-                fontSize: 15,
-                letterSpacing: '-0.02em',
-                color: 'var(--text-primary)',
-              }}
-            >
-              FounderReach
-            </span>
           </div>
 
           <nav
@@ -97,15 +109,11 @@ export function Layout({
               display: 'flex',
               alignItems: 'center',
               gap: 4,
-              background: 'var(--bg-subtle)',
-              padding: 4,
-              borderRadius: 10,
-              border: '1px solid var(--border)',
               overflowX: 'auto',
+              flex: '1 1 auto',
             }}
           >
             {STEPS.map((step) => {
-              const Icon = step.icon;
               const isActive = currentStep === step.id;
               const disabled =
                 (step.id === 'matches' && !hasProfile) ||
@@ -117,29 +125,16 @@ export function Layout({
                   type="button"
                   disabled={disabled}
                   onClick={() => onSelectStep(step.id)}
-                  className="btn"
-                  style={{
-                    height: 32,
-                    padding: '0 12px',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    borderRadius: 7,
-                    background: isActive ? '#ffffff' : 'transparent',
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                    borderColor: isActive ? 'var(--border)' : 'transparent',
-                    boxShadow: isActive ? 'var(--shadow-sm)' : 'none',
-                    whiteSpace: 'nowrap',
-                  }}
+                  className={`nav-tab ${isActive ? 'is-active' : ''}`}
                 >
-                  <Icon size={14} color={isActive ? 'var(--accent)' : 'currentColor'} />
-                  <span>
-                    {step.num}. {step.label}
-                  </span>
+                  <span className="nav-step-num">{step.code}</span>
+                  <span>{step.label}</span>
                   {step.id === 'tracker' && outreachCount > 0 && (
                     <span
                       style={{
-                        background: isActive ? 'var(--accent)' : 'var(--border-strong)',
-                        color: isActive ? '#ffffff' : 'var(--text-primary)',
+                        background: isActive ? '#5eead4' : 'rgba(255, 255, 255, 0.16)',
+                        color: isActive ? '#042f2e' : '#ffffff',
+                        fontFamily: 'var(--mono)',
                         fontSize: 11,
                         padding: '0 6px',
                         borderRadius: 999,
@@ -150,7 +145,7 @@ export function Layout({
                     </span>
                   )}
                   {step.id === 'background' && hasProfile && currentStep !== 'background' && (
-                    <CheckCircle2 size={13} color="var(--emerald)" />
+                    <CheckCircle2 size={13} color="#34d399" />
                   )}
                 </button>
               );
@@ -158,16 +153,28 @@ export function Layout({
           </nav>
 
           <div
-            className="pill pill-emerald"
             title="Real founder emails are never dispatched in assignment mode"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '6px 12px',
+              borderRadius: 8,
+              background: 'rgba(16, 185, 129, 0.12)',
+              border: '1px solid rgba(52, 211, 153, 0.3)',
+              color: '#a7f3d0',
+              fontSize: 12,
+              fontWeight: 600,
+              letterSpacing: '0.01em',
+            }}
           >
-            <ShieldCheck size={13} />
-            Safe Mode
+            <ShieldCheck size={14} color="#34d399" />
+            <span>Safe Mode</span>
           </div>
         </div>
       </header>
 
-      <main className="container" style={{ flex: 1, paddingTop: 28, paddingBottom: 48 }}>
+      <main className="container" style={{ flex: 1, paddingTop: 24, paddingBottom: 48 }}>
         {children}
       </main>
     </div>
