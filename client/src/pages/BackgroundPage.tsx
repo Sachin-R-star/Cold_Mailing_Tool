@@ -1,7 +1,24 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { ExtractedFacts, StartupSector, StartupStage, UserProfile } from '@proofr/shared';
 import { extractFactsFromInput } from '@proofr/shared/factExtractor';
-import { ArrowRight, FileText, Plus, Sparkles, Upload, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  Code2,
+  Compass,
+  FileText,
+  GraduationCap,
+  Mail,
+  Plus,
+  Search,
+  Sparkles,
+  Upload,
+  User,
+  X,
+  Zap,
+} from 'lucide-react';
 import { api } from '../api/client';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { extractCvTextInBrowser } from '../utils/cvTextExtractor';
@@ -19,7 +36,8 @@ const SECTORS: StartupSector[] = [
 
 const STAGES: StartupStage[] = ['Pre-Seed', 'Seed', 'Series A', 'Series B', 'Growth'];
 const CITIES = ['Bengaluru', 'Mumbai', 'Chennai', 'Delhi NCR', 'Hyderabad', 'Pune'];
-const SUGGESTED_ROLES = [
+
+const ROLE_CATALOG = [
   'Founding Engineer',
   'Full-Stack Engineer',
   'AI / ML Engineer',
@@ -28,6 +46,22 @@ const SUGGESTED_ROLES = [
   'Product Engineer',
   'Product Manager',
   "Founder's Office",
+  'Developer Advocate (DevRel)',
+  'GTM Engineer',
+  'Forward Deployed Engineer',
+  'LLM Post-Training Engineer',
+  'Systems / Rust Engineer',
+  'Platform / Infra Engineer',
+  'Security / AppSec Engineer',
+  'Data / Analytics Engineer',
+  'Growth Engineer',
+  'Design Engineer',
+  'Mobile Engineer (React Native / Flutter)',
+  'Embedded / Firmware Engineer',
+  'Chief of Staff',
+  'Technical Product Manager',
+  'Solutions Architect',
+  'AI Safety / Red-Teaming Engineer',
 ];
 
 const SAMPLE_CV = `Aarav Sharma — Full-Stack & AI Product Engineer
@@ -54,7 +88,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         ? [initialProfile.targetRole]
         : [],
   );
-  const [roleDraft, setRoleDraft] = useState('');
+  const [roleSearch, setRoleSearch] = useState('');
   const [preferredSectors, setPreferredSectors] = useState<StartupSector[]>(
     initialProfile?.preferredSectors ?? ['AI & Agents', 'Developer Tools'],
   );
@@ -107,7 +141,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     setEmail('aarav.test@example.com');
     setCurrentRole('Full-Stack Engineer');
     setTargetRoles(['Founding Engineer', 'Full-Stack Engineer']);
-    setRoleDraft('');
+    setRoleSearch('');
     setPreferredSectors(['AI & Agents', 'Developer Tools', 'Fintech']);
     setPreferredStages(['Seed', 'Series A']);
     setPreferredCities(['Bengaluru']);
@@ -116,17 +150,39 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     setExtractedFacts({
       education: ['IIT Madras'],
       pastCompanies: ['Flipkart'],
-      skills: ['TypeScript', 'React', 'Node.js', 'Python', 'LLMs', 'AI Agents', 'PostgreSQL', 'APIs', 'Open Source'],
+      skills: [
+        'TypeScript',
+        'React',
+        'Node.js',
+        'Python',
+        'LLMs',
+        'AI Agents',
+        'PostgreSQL',
+        'APIs',
+        'Open Source',
+      ],
       interests: ['AI & Agents', 'Developer Tools', 'Fintech'],
       cities: ['Bengaluru'],
     });
     setHasEditedFacts(true);
-    setStatusMsg('Sample candidate loaded — click "Save & Find Founders" to see ranked matches.');
+    setStatusMsg('Sample candidate loaded — click "Save Background & Find Founders" to see ranked matches.');
     setErrorMsg(null);
   }
 
   function toggleValue<T>(list: T[], value: T, setter: (next: T[]) => void) {
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
+  }
+
+  function addTargetRole(role: string) {
+    const clean = role.trim();
+    if (!clean) return;
+    setTargetRoles((prev) =>
+      prev.some((r) => r.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean],
+    );
+  }
+
+  function removeTargetRole(role: string) {
+    setTargetRoles((prev) => prev.filter((r) => r !== role));
   }
 
   function addFact(category: keyof ExtractedFacts, value: string) {
@@ -149,28 +205,17 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     }));
   }
 
-  function addTargetRole(role: string) {
-    const clean = role.trim();
-    if (!clean) return;
-    setTargetRoles((prev) =>
-      prev.some((r) => r.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean],
-    );
-  }
-
-  function removeTargetRole(role: string) {
-    setTargetRoles((prev) => prev.filter((r) => r !== role));
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
 
-    const pendingRole = roleDraft.trim();
-    const finalRoles = pendingRole
-      ? targetRoles.some((r) => r.toLowerCase() === pendingRole.toLowerCase())
-        ? targetRoles
-        : [...targetRoles, pendingRole]
-      : targetRoles;
+    const pendingRole = roleSearch.trim();
+    const finalRoles =
+      pendingRole &&
+      !ROLE_CATALOG.some((r) => r.toLowerCase() === pendingRole.toLowerCase()) &&
+      !targetRoles.some((r) => r.toLowerCase() === pendingRole.toLowerCase())
+        ? [...targetRoles, pendingRole]
+        : targetRoles;
 
     if (!fullName.trim()) {
       setErrorMsg('Please enter your Full Name.');
@@ -181,9 +226,9 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
       return;
     }
 
-    if (pendingRole) {
+    if (finalRoles.length !== targetRoles.length) {
       setTargetRoles(finalRoles);
-      setRoleDraft('');
+      setRoleSearch('');
     }
 
     setSaving(true);
@@ -218,6 +263,22 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
       setSaving(false);
     }
   }
+
+  const trimmedRoleQuery = roleSearch.trim();
+  const visibleCatalogRoles = trimmedRoleQuery
+    ? ROLE_CATALOG.filter((r) => r.toLowerCase().includes(trimmedRoleQuery.toLowerCase()))
+    : ROLE_CATALOG.slice(0, 12);
+
+  const exactCatalogOrSelectedMatch =
+    trimmedRoleQuery &&
+    (ROLE_CATALOG.some((r) => r.toLowerCase() === trimmedRoleQuery.toLowerCase()) ||
+      targetRoles.some((r) => r.toLowerCase() === trimmedRoleQuery.toLowerCase()));
+
+  const totalExtractedCount =
+    extractedFacts.education.length +
+    extractedFacts.pastCompanies.length +
+    extractedFacts.skills.length +
+    extractedFacts.interests.length;
 
   return (
     <form onSubmit={handleSubmit}>
@@ -291,7 +352,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
       )}
 
       <div className="grid-asymmetric">
-        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 22 }}>
           <div>
             <h2 className="section-heading" style={{ marginBottom: 12 }}>
               <span className="step-chip">01</span>
@@ -318,7 +379,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                     {uploading ? 'Parsing CV...' : 'Upload PDF, TXT, or Markdown CV'}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    Parsed 100% locally — zero external API calls
+                    Parsed 100% locally in your browser — zero external API calls
                   </div>
                 </div>
               </div>
@@ -339,101 +400,104 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           <div>
             <h2 className="section-heading" style={{ marginBottom: 14 }}>
               <span className="step-chip">02</span>
-              Basic Details & Goal
+              Basic Details & Target Roles
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <div>
                 <label className="label" htmlFor="fullName">Full Name *</label>
-                <input
-                  id="fullName"
-                  className="input"
-                  required
-                  placeholder="e.g. Aarav Sharma"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
+                <div className="input-wrap">
+                  <span className="input-icon"><User size={15} /></span>
+                  <input
+                    id="fullName"
+                    className="input input-with-icon"
+                    required
+                    placeholder="e.g. Aarav Sharma"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
+                </div>
               </div>
               <div>
                 <label className="label" htmlFor="email">Your Test Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  className="input"
-                  placeholder="you@gmail.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                <div className="input-wrap">
+                  <span className="input-icon"><Mail size={15} /></span>
+                  <input
+                    id="email"
+                    type="email"
+                    className="input input-with-icon"
+                    placeholder="you@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
               </div>
               <div>
                 <label className="label" htmlFor="currentRole">Current Role / Student</label>
-                <input
-                  id="currentRole"
-                  className="input"
-                  placeholder="e.g. Final-year B.Tech / SWE"
-                  value={currentRole}
-                  onChange={(e) => setCurrentRole(e.target.value)}
-                />
+                <div className="input-wrap">
+                  <span className="input-icon"><Briefcase size={15} /></span>
+                  <input
+                    id="currentRole"
+                    className="input input-with-icon"
+                    placeholder="e.g. Final-year B.Tech / SWE"
+                    value={currentRole}
+                    onChange={(e) => setCurrentRole(e.target.value)}
+                  />
+                </div>
               </div>
               <div>
-                <label className="label" htmlFor="targetRole">Add Custom Target Role</label>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <label className="label" htmlFor="quickPitch">1-Sentence Shipped Highlight</label>
+                <div className="input-wrap">
+                  <span className="input-icon"><Zap size={15} /></span>
                   <input
-                    id="targetRole"
-                    className="input"
-                    placeholder="e.g. Founding Engineer"
-                    value={roleDraft}
-                    onChange={(e) => setRoleDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        addTargetRole(roleDraft);
-                        setRoleDraft('');
-                      }
-                    }}
+                    id="quickPitch"
+                    className="input input-with-icon"
+                    placeholder="e.g. Built a UPI tool handling 50k rows/min"
+                    value={quickPitch}
+                    onChange={(e) => setQuickPitch(e.target.value)}
                   />
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    style={{ height: 42, padding: '0 12px', flexShrink: 0 }}
-                    onClick={() => {
-                      addTargetRole(roleDraft);
-                      setRoleDraft('');
-                    }}
-                  >
-                    <Plus size={15} />
-                  </button>
                 </div>
               </div>
             </div>
 
-            <div style={{ marginTop: 14 }}>
-              <span className="label">Target Roles * (pick one or multiple)</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {SUGGESTED_ROLES.map((role) => {
-                  const active = targetRoles.some((r) => r.toLowerCase() === role.toLowerCase());
-                  return (
-                    <button
-                      key={role}
-                      type="button"
-                      onClick={() => (active ? removeTargetRole(role) : addTargetRole(role))}
-                      className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
-                      style={{ cursor: 'pointer' }}
-                    >
+            <div
+              style={{
+                marginTop: 18,
+                padding: 16,
+                borderRadius: 10,
+                background: '#f8fafc',
+                border: '1px solid var(--border)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 10,
+                  gap: 8,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span className="label" style={{ margin: 0 }}>
+                  Target Roles * (pick multiple or search niche roles)
+                </span>
+                <span
+                  className="pill pill-accent"
+                  style={{ fontFamily: 'var(--mono)', fontSize: 11 }}
+                >
+                  {targetRoles.length} selected
+                </span>
+              </div>
+
+              {targetRoles.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                  {targetRoles.map((role) => (
+                    <span key={role} className="pill pill-selected">
                       {role}
-                    </button>
-                  );
-                })}
-                {targetRoles
-                  .filter(
-                    (r) => !SUGGESTED_ROLES.some((s) => s.toLowerCase() === r.toLowerCase()),
-                  )
-                  .map((customRole) => (
-                    <span key={customRole} className="pill pill-selected">
-                      {customRole}
                       <button
                         type="button"
-                        aria-label={`Remove ${customRole}`}
-                        onClick={() => removeTargetRole(customRole)}
+                        aria-label={`Remove ${role}`}
+                        onClick={() => removeTargetRole(role)}
                         style={{
                           border: 0,
                           background: 'transparent',
@@ -447,18 +511,73 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
                       </button>
                     </span>
                   ))}
-              </div>
-            </div>
+                </div>
+              )}
 
-            <div style={{ marginTop: 16 }}>
-              <label className="label" htmlFor="quickPitch">1-sentence highlight (something real you shipped)</label>
-              <input
-                id="quickPitch"
-                className="input"
-                placeholder="e.g. Built a real-time UPI reconciliation tool handling 50k rows/min"
-                value={quickPitch}
-                onChange={(e) => setQuickPitch(e.target.value)}
-              />
+              <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+                <div className="input-wrap" style={{ flex: 1 }}>
+                  <span className="input-icon"><Search size={15} /></span>
+                  <input
+                    id="targetRoleSearch"
+                    className="input input-with-icon"
+                    style={{ background: '#ffffff' }}
+                    placeholder="Search roles or type a niche role (e.g. GTM Engineer, DevRel, Rust)..."
+                    value={roleSearch}
+                    onChange={(e) => setRoleSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (trimmedRoleQuery) {
+                          addTargetRole(trimmedRoleQuery);
+                          setRoleSearch('');
+                        }
+                      }
+                    }}
+                  />
+                </div>
+                {trimmedRoleQuery && !exactCatalogOrSelectedMatch && (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ height: 40, whiteSpace: 'nowrap' }}
+                    onClick={() => {
+                      addTargetRole(trimmedRoleQuery);
+                      setRoleSearch('');
+                    }}
+                  >
+                    <Plus size={14} />
+                    Add “{trimmedRoleQuery}”
+                  </button>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {visibleCatalogRoles.map((role) => {
+                  const active = targetRoles.some((r) => r.toLowerCase() === role.toLowerCase());
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      onClick={() => (active ? removeTargetRole(role) : addTargetRole(role))}
+                      className={`pill ${active ? 'pill-selected' : 'pill-neutral'}`}
+                      style={{ cursor: 'pointer', background: active ? undefined : '#ffffff' }}
+                    >
+                      {active ? '✓ ' : '+ '}
+                      {role}
+                    </button>
+                  );
+                })}
+                {!trimmedRoleQuery && (
+                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)', alignSelf: 'center', marginLeft: 4 }}>
+                    +{ROLE_CATALOG.length - 12} more via search
+                  </span>
+                )}
+                {trimmedRoleQuery && visibleCatalogRoles.length === 0 && (
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    No preset match — press Enter or click “Add” above to attach this custom role.
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -551,33 +670,35 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           </div>
         </div>
 
-        <div
-          className="card"
-          style={{ overflow: 'hidden' }}
-        >
+        <div className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div
             style={{
               padding: '16px 24px',
-              background: 'var(--bg-subtle)',
+              background: 'linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%)',
               borderBottom: '1px solid var(--border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: 12,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <FileText size={16} color="var(--accent)" />
               <h2 className="section-heading">Extracted Facts</h2>
             </div>
-            <span className="pill pill-accent">Matching Input</span>
+            <span className={`pill ${totalExtractedCount > 0 ? 'pill-emerald' : 'pill-neutral'}`}>
+              {totalExtractedCount > 0 && <CheckCircle2 size={12} />}
+              {totalExtractedCount} {totalExtractedCount === 1 ? 'fact' : 'facts'} ready
+            </span>
           </div>
 
-          <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>
-              Only these verified facts are used to rank founders and write cold emails.
+              Verified profile facts used to rank founders and ground every cold email sentence.
             </p>
 
             <FactGroup
+              icon={<GraduationCap size={14} color="var(--accent)" />}
               title="Education & Alma Mater"
               placeholder="Add college (e.g. BITS Pilani)"
               items={extractedFacts.education}
@@ -585,6 +706,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
               onRemove={(v) => removeFact('education', v)}
             />
             <FactGroup
+              icon={<Building2 size={14} color="var(--accent)" />}
               title="Past Companies / Labs"
               placeholder="Add company (e.g. Razorpay)"
               items={extractedFacts.pastCompanies}
@@ -592,6 +714,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
               onRemove={(v) => removeFact('pastCompanies', v)}
             />
             <FactGroup
+              icon={<Code2 size={14} color="var(--accent)" />}
               title="Technical & Domain Skills"
               placeholder="Add skill (e.g. TypeScript, LLMs)"
               items={extractedFacts.skills}
@@ -599,6 +722,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
               onRemove={(v) => removeFact('skills', v)}
             />
             <FactGroup
+              icon={<Compass size={14} color="var(--accent)" />}
               title="Interests"
               placeholder="Add interest (e.g. Developer Tools)"
               items={extractedFacts.interests}
@@ -606,7 +730,7 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
               onRemove={(v) => removeFact('interests', v)}
             />
 
-            <div style={{ paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+            <div style={{ marginTop: 'auto', paddingTop: 14, borderTop: '1px solid var(--border)' }}>
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -625,12 +749,14 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 }
 
 function FactGroup({
+  icon,
   title,
   placeholder,
   items,
   onAdd,
   onRemove,
 }: {
+  icon: React.ReactNode;
   title: string;
   placeholder: string;
   items: string[];
@@ -640,15 +766,34 @@ function FactGroup({
   const [draft, setDraft] = useState('');
 
   return (
-    <div>
-      <div className="label">{title}</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-        {items.length === 0 ? (
-          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            None yet — will auto-extract on save, or add manually.
-          </span>
-        ) : (
-          items.map((item) => (
+    <div className="fact-box">
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 8,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>
+          {icon}
+          <span>{title}</span>
+        </div>
+        <span
+          style={{
+            fontFamily: 'var(--mono)',
+            fontSize: 11,
+            fontWeight: 600,
+            color: items.length > 0 ? 'var(--accent)' : 'var(--text-muted)',
+          }}
+        >
+          {items.length}
+        </span>
+      </div>
+
+      {items.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+          {items.map((item) => (
             <span key={item} className="pill pill-accent">
               {item}
               <button
@@ -667,13 +812,14 @@ function FactGroup({
                 <X size={12} />
               </button>
             </span>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: 8 }}>
         <input
           className="input"
+          style={{ height: 36, fontSize: 13, background: '#ffffff' }}
           placeholder={placeholder}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -688,13 +834,13 @@ function FactGroup({
         <button
           type="button"
           className="btn btn-secondary"
-          style={{ height: 44, padding: '0 14px' }}
+          style={{ height: 36, padding: '0 10px' }}
           onClick={() => {
             onAdd(draft);
             setDraft('');
           }}
         >
-          <Plus size={16} />
+          <Plus size={14} />
         </button>
       </div>
     </div>

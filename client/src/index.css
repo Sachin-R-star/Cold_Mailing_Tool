@@ -223,18 +223,58 @@ button {
   background: #047857;
 }
 
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--placeholder);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.input-with-icon {
+  padding-left: 36px;
+}
+
+.fact-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.fact-box:focus-within {
+  border-color: var(--accent-border);
+  background: #ffffff;
+}
+
 .input,
 .select {
   width: 100%;
-  height: 42px;
+  height: 40px;
   padding: 0 12px;
   border-radius: var(--radius-input);
   border: 1px solid var(--border);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--text-primary);
+  background: #f8fafc;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
   background: #ffffff;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 130, 118, 0.14);
 }
 
 .textarea {
@@ -243,26 +283,18 @@ button {
   border-radius: var(--radius-input);
   border: 1px solid var(--border);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.55;
   color: var(--text-primary);
-  background: #ffffff;
+  background: #f8fafc;
   resize: vertical;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .input::placeholder,
 .textarea::placeholder {
   color: var(--placeholder);
   opacity: 1;
-}
-
-.input:focus,
-.textarea:focus,
-.select:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(10, 130, 118, 0.16);
 }
 
 .pill {
