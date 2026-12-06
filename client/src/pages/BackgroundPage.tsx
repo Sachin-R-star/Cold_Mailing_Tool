@@ -157,29 +157,35 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     <form onSubmit={handleSubmit}>
       <div className="hero-card">
         <div style={{ flex: '1 1 480px' }}>
-          <span className="pill pill-accent" style={{ marginBottom: 10 }}>
+          <span className="pill pill-amber" style={{ marginBottom: 12 }}>
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                background: '#d97706',
+                display: 'inline-block',
+              }}
+            />
             Indian Startup Outreach · 24 Curated Founders
           </span>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 26,
-              fontWeight: 700,
-              letterSpacing: '-0.025em',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Add your background
+          <h1 className="hero-title">
+            Add your <span className="gradient-text">background</span>
           </h1>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)', maxWidth: 560 }}>
+          <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: 560 }}>
             Upload your CV or fill in your profile. We match you with curated Indian startup
             founders based on shared colleges, skills, and ecosystems.
           </p>
-          <div style={{ marginTop: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 16, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary" onClick={loadSampleCandidate}>
               <Sparkles size={15} />
               Load Sample Candidate (1-Click Demo)
             </button>
+            <div style={{ display: 'flex', gap: 12, fontSize: 12.5, color: 'var(--text-muted)', fontWeight: 500 }}>
+              <span>✓ Zero API keys</span>
+              <span>✓ Live MX check</span>
+              <span>✓ Safe test-send</span>
+            </div>
           </div>
         </div>
 
@@ -187,11 +193,12 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           src="/images/hero-outreach.jpg"
           alt="Connecting candidates with Indian startup founders"
           style={{
-            width: 240,
-            height: 150,
+            width: 256,
+            height: 160,
             objectFit: 'cover',
-            borderRadius: 10,
+            borderRadius: 12,
             border: '1px solid var(--border)',
+            boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
             flexShrink: 0,
           }}
         />
@@ -233,7 +240,8 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
         <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
             <h2 className="section-heading" style={{ marginBottom: 12 }}>
-              1. Resume / CV Upload
+              <span className="step-chip">01</span>
+              Resume / CV Upload
             </h2>
             <label className="dropzone">
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -276,7 +284,8 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
 
           <div>
             <h2 className="section-heading" style={{ marginBottom: 14 }}>
-              2. Basic Details & Goal
+              <span className="step-chip">02</span>
+              Basic Details & Goal
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               <div>
@@ -339,7 +348,10 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
           <hr className="section-divider" />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 className="section-heading">3. Startup Preferences</h2>
+            <h2 className="section-heading">
+              <span className="step-chip">03</span>
+              Startup Preferences
+            </h2>
 
             <div>
               <span className="label">Preferred Sectors</span>
