@@ -1,14 +1,7 @@
 import { Router } from 'express';
-import multer from 'multer';
 import type { ExtractedFacts, StartupSector, StartupStage, UserProfile } from '@proofr/shared';
 import { getSavedProfile, saveProfile } from '../../data/store.js';
-import { extractTextFromUpload } from './cvParser.js';
 import { dedupeStrings, extractFactsFromInput } from './factExtractor.js';
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
-});
 
 export const profileRouter = Router();
 
@@ -26,28 +19,6 @@ profileRouter.post('/extract-facts', (req, res) => {
 
   const extractedFacts = extractFactsFromInput({ rawCvText });
   res.json({ rawCvText: rawCvText.trim(), extractedFacts });
-});
-
-profileRouter.post('/parse-cv', upload.single('cv'), async (req, res) => {
-  try {
-    if (!req.file) {
-      res.status(400).json({ error: 'Please upload a PDF, TXT, or Markdown CV file.' });
-      return;
-    }
-
-    const rawCvText = await extractTextFromUpload(
-      req.file.buffer,
-      req.file.originalname,
-      req.file.mimetype,
-    );
-
-    const extractedFacts = extractFactsFromInput({ rawCvText });
-    res.json({ rawCvText, extractedFacts, fileName: req.file.originalname });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : 'Failed to parse uploaded CV.',
-    });
-  }
 });
 
 interface SaveProfileBody {
@@ -77,7 +48,6 @@ profileRouter.post('/', async (req, res) => {
   const rawCvText = body.rawCvText ?? '';
   const quickPitch = body.quickPitch ?? '';
 
-  // Re-extract automatically unless the user explicitly supplied edited fact pills
   const autoExtracted = extractFactsFromInput({
     rawCvText,
     quickPitch,

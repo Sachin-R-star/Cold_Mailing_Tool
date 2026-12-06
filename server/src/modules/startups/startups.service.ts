@@ -1,16 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { StartupFounderRecord, StartupSector, StartupStage } from '@proofr/shared';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PRIMARY_DATASET_PATH = path.resolve(__dirname, '../../data/indianStartups.json');
-const FALLBACK_DATASET_PATH = path.resolve(__dirname, '../../../src/data/indianStartups.json');
-const DATASET_PATH = existsSync(PRIMARY_DATASET_PATH) ? PRIMARY_DATASET_PATH : FALLBACK_DATASET_PATH;
-
-const cachedStartups: StartupFounderRecord[] = JSON.parse(
-  readFileSync(DATASET_PATH, 'utf8'),
-) as StartupFounderRecord[];
+import { INDIAN_STARTUPS } from '../../data/indianStartups.js';
 
 export interface StartupFilters {
   sector?: StartupSector | 'All';
@@ -20,7 +9,7 @@ export interface StartupFilters {
 }
 
 export function listStartups(filters: StartupFilters = {}): StartupFounderRecord[] {
-  return cachedStartups.filter((record) => {
+  return INDIAN_STARTUPS.filter((record) => {
     if (filters.sector && filters.sector !== 'All' && record.sector !== filters.sector) {
       return false;
     }
@@ -51,15 +40,15 @@ export function listStartups(filters: StartupFilters = {}): StartupFounderRecord
 }
 
 export function getFounderById(id: string): StartupFounderRecord | undefined {
-  return cachedStartups.find((item) => item.id === id);
+  return INDIAN_STARTUPS.find((item) => item.id === id);
 }
 
 export function getDatasetMetadata() {
-  const cities = Array.from(new Set(cachedStartups.map((s) => s.city))).sort();
-  const sectors = Array.from(new Set(cachedStartups.map((s) => s.sector))).sort();
-  const stages = Array.from(new Set(cachedStartups.map((s) => s.stage)));
+  const cities = Array.from(new Set(INDIAN_STARTUPS.map((s) => s.city))).sort();
+  const sectors = Array.from(new Set(INDIAN_STARTUPS.map((s) => s.sector))).sort();
+  const stages = Array.from(new Set(INDIAN_STARTUPS.map((s) => s.stage)));
   return {
-    totalCount: cachedStartups.length,
+    totalCount: INDIAN_STARTUPS.length,
     cities,
     sectors,
     stages,
