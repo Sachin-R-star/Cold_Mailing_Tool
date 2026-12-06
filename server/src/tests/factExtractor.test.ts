@@ -67,3 +67,27 @@ test('extractFactsFromInput parses unlisted universities & startups and ignores 
   assert.ok(facts.skills.includes('Next.js'));
   assert.ok(facts.cities.includes('Bengaluru'));
 });
+
+test('extractFactsFromInput handles degree-before-college, spaced headers, and skips verb sentences in Experience', () => {
+  const facts = extractFactsFromInput({
+    rawCvText: `
+      E D U C A T I O N
+      B.Tech in CSE, ABC Institute of Technology (2021 - 2025)
+
+      W O R K  E X P E R I E N C E
+      Software Engineer Intern
+      Built microservices in Go and Docker for high-throughput queues.
+      Backend Developer Intern at NovaStack Systems
+      Designed PostgreSQL schemas and GraphQL APIs.
+    `,
+  });
+
+  assert.ok(facts.education.some((e) => e.includes('ABC Institute of Technology')));
+  assert.ok(facts.pastCompanies.includes('NovaStack Systems'));
+  assert.equal(
+    facts.pastCompanies.some((c) => c.toLowerCase().includes('built microservices')),
+    false,
+  );
+  assert.ok(facts.skills.includes('Go'));
+  assert.ok(facts.skills.includes('Docker'));
+});
