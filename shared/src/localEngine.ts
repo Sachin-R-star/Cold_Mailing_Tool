@@ -33,6 +33,17 @@ const ECOSYSTEMS: string[][] = [
   ['sarvam ai', 'ai4bharat', 'alma'],
 ];
 
+const SECTOR_SEARCH_ALIASES: Record<string, string> = {
+  Fintech: 'fintech finance financial banking payments upi wealth investing credit',
+  SaaS: 'saas software b2b enterprise cloud',
+  'AI & Agents': 'ai agents llm machine learning artificial intelligence voice ml',
+  'Developer Tools': 'developer tools devtools api sdk infrastructure open source software',
+  HealthTech: 'healthtech health healthcare medical biotech diagnostics',
+  Consumer: 'consumer d2c ecommerce quick commerce retail delivery',
+  'SpaceTech & DeepTech': 'spacetech space aerospace satellite rocket deeptech',
+  'EV & Climate': 'ev electric vehicle climate battery mobility clean energy',
+};
+
 export function matchesYearBand(year: number | undefined, band: string | undefined): boolean {
   if (!band || band === 'All') return true;
   if (!year) return false;
@@ -83,10 +94,9 @@ export function filterLocalStartups(filters: {
         r.startupName,
         r.oneLiner,
         r.whyWorkHere,
-        r.founderBio,
         r.city,
         r.sector,
-        r.sector === 'SaaS' ? 'software saas' : '',
+        SECTOR_SEARCH_ALIASES[r.sector] ?? '',
         r.companySize ?? '',
         r.establishedYear ? String(r.establishedYear) : '',
         ...r.education,
@@ -863,10 +873,9 @@ export function discoverLocalFallbackStartups(params: {
         r.startupName,
         r.oneLiner,
         r.whyWorkHere,
-        r.founderBio,
         r.city,
         r.sector,
-        r.sector === 'SaaS' ? 'software saas' : '',
+        SECTOR_SEARCH_ALIASES[r.sector] ?? '',
         ...r.education,
         ...r.pastCompanies,
         ...r.skillsAndFocus,
