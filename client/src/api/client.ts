@@ -15,6 +15,7 @@ import {
   filterLocalStartups,
   generateDraftLocally,
   getLocalFounderById,
+  polishEmailLocally,
   rankFoundersLocally,
   scoreFounderLocally,
 } from '@proofr/shared/localEngine';
@@ -331,6 +332,40 @@ export const api = {
         return { draft: generateDraftLocally(cachedProfile, match, angle), match };
       }
       throw new Error(`Failed to draft email for "${founderId}".`);
+    }
+  },
+
+  polishEmail: async (params: {
+    founderId: string;
+    subject: string;
+    body: string;
+    mode: 'polish' | 'shorten' | 'formal' | 'casual';
+    instruction?: string;
+  }): Promise<{ subject: string; body: string; source: 'ai' | 'local' }> => {
+    const cachedProfile = getCachedProfile();
+    const localFounder = getLocalFounderById(params.founderId, getDiscoveredStartups());
+    try {
+      return await request<{ subject: string; body: string; source: 'ai' | 'local' }>(
+        '/api/email-writer/polish',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            ...params,
+            profile: cachedProfile ?? undefined,
+            founder: localFounder ?? undefined,
+          }),
+        },
+        8500,
+      );
+    } catch {
+      const polished = polishEmailLocally({
+        subject: params.subject,
+        body: params.body,
+        mode: params.mode,
+        founderName: localFounder?.founderName,
+        userName: cachedProfile?.fullName,
+      });
+      return { ...polished, source: 'local' };
     }
   },
 

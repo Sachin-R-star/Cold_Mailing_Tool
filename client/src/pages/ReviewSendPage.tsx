@@ -4,10 +4,12 @@ import {
   ArrowLeft,
   CheckCircle2,
   ExternalLink,
+  RotateCcw,
   Save,
   Send,
   ShieldCheck,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import { api } from '../api/client';
 
@@ -38,6 +40,10 @@ export function ReviewSendPage({
   const [testRecipientEmail, setTestRecipientEmail] = useState(defaultTestEmail || '');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [polishing, setPolishing] = useState(false);
+  const [polishInstruction, setPolishInstruction] = useState('');
+  const [polishStatus, setPolishStatus] = useState<string | null>(null);
+  const [previousDraft, setPreviousDraft] = useState<{ subject: string; body: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sentRecord, setSentRecord] = useState<OutreachRecord | null>(null);
 
@@ -113,6 +119,37 @@ export function ReviewSendPage({
       setError(err instanceof Error ? err.message : 'Failed to save draft.');
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handlePolish(mode: 'polish' | 'shorten' | 'formal' | 'casual') {
+    if (!body.trim()) {
+      setError('Type your rough email or notes in the Email Body first, then click Polish.');
+      return;
+    }
+    setPolishing(true);
+    setError(null);
+    setPolishStatus(null);
+    setPreviousDraft({ subject, body });
+    try {
+      const res = await api.polishEmail({
+        founderId,
+        subject,
+        body,
+        mode,
+        instruction: polishInstruction.trim() || undefined,
+      });
+      setSubject(res.subject);
+      setBody(res.body);
+      setPolishStatus(
+        res.source === 'ai'
+          ? 'Polished with Groq AI — review or undo anytime.'
+          : 'Polished cleanly with local grammar & tone rules.',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to polish email.');
+    } finally {
+      setPolishing(false);
     }
   }
 
@@ -265,15 +302,150 @@ export function ReviewSendPage({
               </div>
 
               <div>
-                <label className="label" htmlFor="body">Email Body (editable)</label>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                    gap: 8,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <label className="label" htmlFor="body" style={{ marginBottom: 0 }}>
+                    Email Body (editable — write manually & polish with AI)
+                  </label>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    {previousDraft && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ height: 28, padding: '0 9px', fontSize: 11.5 }}
+                        onClick={() => {
+                          setSubject(previousDraft.subject);
+                          setBody(previousDraft.body);
+                          setPreviousDraft(null);
+                          setPolishStatus('Restored previous draft.');
+                        }}
+                      >
+                        <RotateCcw size={11} />
+                        Undo Polish
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ height: 28, padding: '0 9px', fontSize: 11.5 }}
+                      onClick={() => {
+                        setPreviousDraft({ subject, body });
+                        setSubject('');
+                        setBody('');
+                        setPolishStatus('Cleared — write your own notes and click Polish with AI.');
+                      }}
+                    >
+                      Clear & Write Manually
+                    </button>
+                  </div>
+                </div>
                 <textarea
                   id="body"
                   className="textarea"
                   rows={10}
                   required
+                  placeholder="Write your own email or rough bullet notes here, then use Polish with AI below..."
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                 />
+
+                {/* Gmail-style AI Polish Bar */}
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: 12,
+                    borderRadius: 10,
+                    background: '#fffbeb',
+                    border: '1px solid #fde68a',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#92400e', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <Wand2 size={13} />
+                      Refine like Gmail:
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ height: 28, padding: '0 10px', fontSize: 11.5 }}
+                      disabled={polishing}
+                      onClick={() => void handlePolish('polish')}
+                    >
+                      <Sparkles size={11} />
+                      {polishing ? 'Polishing...' : 'Polish & Fix'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ height: 28, padding: '0 10px', fontSize: 11.5 }}
+                      disabled={polishing}
+                      onClick={() => void handlePolish('shorten')}
+                    >
+                      Shorten
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ height: 28, padding: '0 10px', fontSize: 11.5 }}
+                      disabled={polishing}
+                      onClick={() => void handlePolish('formal')}
+                    >
+                      More Formal
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ height: 28, padding: '0 10px', fontSize: 11.5 }}
+                      disabled={polishing}
+                      onClick={() => void handlePolish('casual')}
+                    >
+                      Warmer / Casual
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input
+                      className="input"
+                      style={{ height: 34, fontSize: 12.5, background: '#ffffff' }}
+                      placeholder="Optional AI instruction (e.g. mention my React project, make the ask shorter)..."
+                      value={polishInstruction}
+                      onChange={(e) => setPolishInstruction(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !polishing) {
+                          e.preventDefault();
+                          void handlePolish('polish');
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ height: 34, padding: '0 12px', fontSize: 12, whiteSpace: 'nowrap' }}
+                      disabled={polishing}
+                      onClick={() => void handlePolish('polish')}
+                    >
+                      <Wand2 size={12} />
+                      Apply AI Polish
+                    </button>
+                  </div>
+
+                  {polishStatus && (
+                    <div style={{ fontSize: 11.5, color: '#92400e', fontWeight: 500 }}>
+                      {polishStatus}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div

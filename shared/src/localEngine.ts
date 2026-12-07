@@ -890,3 +890,48 @@ export function discoverLocalFallbackStartups(params: {
   if (filtered.length > 0) return filtered;
   return EXTRA_INDIAN_STARTUPS.filter((r) => !existing.has(r.domain.toLowerCase())).slice(0, 8);
 }
+
+export function polishEmailLocally(input: {
+  subject: string;
+  body: string;
+  mode: 'polish' | 'shorten' | 'formal' | 'casual';
+  founderName?: string;
+  userName?: string;
+}): { subject: string; body: string } {
+  const firstName = input.founderName?.split(' ')[0] ?? 'there';
+  let text = input.body
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  text = text.replace(/(^|[.!?]\s+)([a-z])/g, (_m, p1: string, p2: string) => p1 + p2.toUpperCase());
+
+  if (input.mode === 'shorten') {
+    text = text
+      .replace(/\b(just wanted to|I am writing to|hope you are doing well|thank you so much for your time)\b[,.!]?\s*/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  if (input.mode === 'formal' && /^hi\b/i.test(text)) {
+    text = text.replace(/^hi\b/i, 'Hello');
+  } else if (input.mode === 'casual' && /^(dear|hello)\b/i.test(text)) {
+    text = text.replace(/^(dear|hello)\b/i, 'Hi');
+  }
+
+  if (!/^(hi|hello|hey|dear)\b/i.test(text)) {
+    text = `${input.mode === 'formal' ? 'Hello' : 'Hi'} ${firstName},\n\n${text}`;
+  }
+
+  if (input.userName && !text.toLowerCase().includes(input.userName.toLowerCase())) {
+    const signOff = input.mode === 'formal' ? 'Best regards,' : 'Best,';
+    text = `${text}\n\n${signOff}\n${input.userName}`;
+  }
+
+  const cleanSubject = input.subject.trim()
+    ? input.subject.trim().charAt(0).toUpperCase() + input.subject.trim().slice(1)
+    : `Quick note for ${firstName}`;
+
+  return { subject: cleanSubject, body: text };
+}

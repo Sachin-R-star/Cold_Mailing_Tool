@@ -343,3 +343,114 @@ export async function generatePersonalizedDraftWithOptionalAI(
     followUpDay4,
   };
 }
+
+export type PolishMode = 'polish' | 'shorten' | 'formal' | 'casual';
+
+export function polishEmailLocally(input: {
+  subject: string;
+  body: string;
+  mode: PolishMode;
+  founderName?: string;
+  userName?: string;
+}): { subject: string; body: string } {
+  const firstName = input.founderName?.split(' ')[0] ?? 'there';
+  let text = input.body
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  // Capitalize first letter of sentences and clean basic filler phrases
+  text = text.replace(/(^|[.!?]\s+)([a-z])/g, (_m, p1: string, p2: string) => p1 + p2.toUpperCase());
+
+  if (input.mode === 'shorten') {
+    text = text
+      .replace(/\b(just wanted to|I am writing to|hope you are doing well|thank you so much for your time)\b[,.!]?\s*/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  if (input.mode === 'formal' && /^hi\b/i.test(text)) {
+    text = text.replace(/^hi\b/i, 'Hello');
+  } else if (input.mode === 'casual' && /^dear\b|^hello\b/i.test(text)) {
+    text = text.replace(/^(dear|hello)\b/i, 'Hi');
+  }
+
+  if (!/^(hi|hello|hey|dear)\b/i.test(text)) {
+    text = `${input.mode === 'formal' ? 'Hello' : 'Hi'} ${firstName},\n\n${text}`;
+  }
+
+  if (input.userName && !text.toLowerCase().includes(input.userName.toLowerCase())) {
+    const signOff = input.mode === 'formal' ? 'Best regards,' : 'Best,';
+    text = `${text}\n\n${signOff}\n${input.userName}`;
+  }
+
+  const cleanSubject = input.subject.trim()
+    ? input.subject.trim().charAt(0).toUpperCase() + input.subject.trim().slice(1)
+    : `Quick note for ${firstName}`;
+
+  return { subject: cleanSubject, body: text };
+}
+
+export async function polishEmailWithOptionalAI(input: {
+  subject: string;
+  body: string;
+  mode: PolishMode;
+  instruction?: string;
+  user?: UserProfile;
+  founder?: FounderMatch['founder'];
+}): Promise<{ subject: string; body: string; source: 'ai' | 'local' }> {
+  const fallback = polishEmailLocally({
+    subject: input.subject,
+    body: input.body,
+    mode: input.mode,
+    founderName: input.founder?.founderName,
+    userName: input.user?.fullName,
+  });
+
+  if (!isAiConfigured() || !input.body.trim()) {
+    return { ...fallback, source: 'local' };
+  }
+
+  const modePrompt: Record<PolishMode, string> = {
+    polish: 'Polish grammar, clarity, flow, and tone while preserving the user’s exact meaning and facts.',
+    shorten: 'Make it concise and punchy (under 75 words) while keeping the core message and ask intact.',
+    formal: 'Refine into a crisp, respectful, professional founder-ready tone without sounding stiff.',
+    casual: 'Make it warm, conversational, and natural like a peer builder reaching out.',
+  };
+
+  const aiResult = await generateJsonCompletion<{ subject?: unknown; body?: unknown }>({
+    temperature: 0.3,
+    maxTokens: 550,
+    systemPrompt: [
+      'You are an expert cold-email editor like Gmail Help Me Write.',
+      'Improve the user’s manually typed draft according to their requested mode/instruction.',
+      'STRICT RULE: Never invent fake achievements, metrics, or companies not in the user’s draft or profile.',
+      'Return valid JSON: { "subject": string, "body": string }.',
+    ].join(' '),
+    userPrompt: JSON.stringify({
+      mode: input.mode,
+      guidance: modePrompt[input.mode],
+      customInstruction: input.instruction?.trim() || undefined,
+      recipientFounder: input.founder
+        ? `${input.founder.founderName} (${input.founder.role} at ${input.founder.startupName})`
+        : undefined,
+      candidateName: input.user?.fullName,
+      draftSubject: input.subject,
+      draftBody: input.body,
+    }),
+  });
+
+  if (!aiResult) {
+    return { ...fallback, source: 'local' };
+  }
+
+  const subject = typeof aiResult.subject === 'string' && aiResult.subject.trim()
+    ? aiResult.subject.trim()
+    : fallback.subject;
+  const body = typeof aiResult.body === 'string' && aiResult.body.trim()
+    ? aiResult.body.trim()
+    : fallback.body;
+
+  return { subject, body, source: 'ai' };
+}
