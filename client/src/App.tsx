@@ -83,6 +83,10 @@ export function App() {
             setProfile(savedProfile);
             setStep('matches');
           }}
+          onReset={() => {
+            setProfile(null);
+            setSelectedFounderId(null);
+          }}
         />
       )}
 

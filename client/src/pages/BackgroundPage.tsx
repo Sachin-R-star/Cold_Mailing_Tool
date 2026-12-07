@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Mail,
   Plus,
+  RotateCcw,
   Search,
   Sparkles,
   Upload,
@@ -19,7 +20,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, setCachedProfile } from '../api/client';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { extractCvTextInBrowser } from '../utils/cvTextExtractor';
 
@@ -75,9 +76,10 @@ Interests: Building AI Agents, Fintech infrastructure, and Developer Tools in Be
 interface BackgroundPageProps {
   initialProfile: UserProfile | null;
   onSaved: (profile: UserProfile) => void;
+  onReset?: () => void;
 }
 
-export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps) {
+export function BackgroundPage({ initialProfile, onSaved, onReset }: BackgroundPageProps) {
   const [fullName, setFullName] = useState(initialProfile?.fullName ?? '');
   const [email, setEmail] = useState(initialProfile?.email ?? '');
   const [currentRole, setCurrentRole] = useState(initialProfile?.currentRole ?? '');
@@ -166,7 +168,31 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
     });
     setHasEditedFacts(true);
     setStatusMsg('Sample candidate loaded — click "Save Background & Find Founders" to see ranked matches.');
+  }
+
+  function resetForNewPerson() {
+    setFullName('');
+    setEmail('');
+    setCurrentRole('');
+    setTargetRoles([]);
+    setRoleSearch('');
+    setPreferredSectors([]);
+    setPreferredStages([]);
+    setPreferredCities([]);
+    setQuickPitch('');
+    setRawCvText('');
+    setExtractedFacts({
+      education: [],
+      pastCompanies: [],
+      skills: [],
+      interests: [],
+      cities: [],
+    });
+    setHasEditedFacts(false);
     setErrorMsg(null);
+    setStatusMsg('Cleared all fields and extracted data — ready for a new person.');
+    setCachedProfile(null);
+    onReset?.();
   }
 
   function toggleValue<T>(list: T[], value: T, setter: (next: T[]) => void) {
@@ -303,10 +329,19 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
             Upload your CV or fill in your profile. We match you with curated Indian startup
             founders based on shared colleges, skills, and ecosystems.
           </p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 16, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary" onClick={loadSampleCandidate}>
               <Sparkles size={15} />
               Load Sample Candidate (1-Click Demo)
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={resetForNewPerson}
+              title="Clear all fields and extracted facts for a new person"
+            >
+              <RotateCcw size={14} />
+              Refresh / New Person
             </button>
             <div style={{ display: 'flex', gap: 10, fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
               <span>✓ Zero API keys</span>
@@ -686,10 +721,22 @@ export function BackgroundPage({ initialProfile, onSaved }: BackgroundPageProps)
               <FileText size={16} color="var(--accent)" />
               <h2 className="section-heading">Extracted Facts</h2>
             </div>
-            <span className={`pill ${totalExtractedCount > 0 ? 'pill-emerald' : 'pill-neutral'}`}>
-              {totalExtractedCount > 0 && <CheckCircle2 size={12} />}
-              {totalExtractedCount} {totalExtractedCount === 1 ? 'fact' : 'facts'} ready
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span className={`pill ${totalExtractedCount > 0 ? 'pill-emerald' : 'pill-neutral'}`}>
+                {totalExtractedCount > 0 && <CheckCircle2 size={12} />}
+                {totalExtractedCount} {totalExtractedCount === 1 ? 'fact' : 'facts'} ready
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ height: 28, padding: '0 9px', fontSize: 11.5 }}
+                onClick={resetForNewPerson}
+                title="Clear all extracted facts & form for a new person"
+              >
+                <RotateCcw size={12} />
+                Refresh
+              </button>
+            </div>
           </div>
 
           <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
