@@ -106,9 +106,10 @@ export function MatchesPage({
   async function handleDiscoverMore() {
     setDiscovering(true);
     setDiscoverNote(null);
+    const trimmedPrompt = discoverPrompt.trim();
     try {
       const res = await api.discoverStartupsWithGroq({
-        query: discoverPrompt.trim() || query.trim() || undefined,
+        query: trimmedPrompt || query.trim() || undefined,
         sector,
         stage,
         city,
@@ -116,7 +117,10 @@ export function MatchesPage({
         establishedYearBand,
       });
       setDiscoverNote(res.message);
-      if (res.startups.length > 0) {
+      if (trimmedPrompt && query !== trimmedPrompt) {
+        setQuery(trimmedPrompt);
+      }
+      if (res.startups.length > 0 || trimmedPrompt) {
         setRefreshTick((t) => t + 1);
       }
     } catch (err) {
@@ -468,8 +472,26 @@ export function MatchesPage({
         </div>
       ) : matches.length === 0 ? (
         <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          No startups match these filters. Try widening filters or click{' '}
-          <strong>Discover More Founders</strong> above.
+          <div>
+            No startups match these filters. Try widening filters or click{' '}
+            <strong>Discover More Founders</strong> above.
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ marginTop: 14 }}
+            onClick={() => {
+              setSector('All');
+              setStage('All');
+              setCity('All');
+              setCompanySize('All');
+              setEstablishedYearBand('All');
+              setQuery('');
+              setDiscoverPrompt('');
+            }}
+          >
+            Reset Filters
+          </button>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
