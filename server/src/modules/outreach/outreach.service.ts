@@ -1,5 +1,10 @@
 import crypto from 'node:crypto';
-import type { EmailAngle, OutreachRecord, OutreachStatus } from '@proofr/shared';
+import type {
+  EmailAngle,
+  OutreachRecord,
+  OutreachStatus,
+  StartupFounderRecord,
+} from '@proofr/shared';
 import {
   deleteOutreachRecord,
   listOutreachRecords,
@@ -17,6 +22,7 @@ export interface CreateTestSendInput {
   subject: string;
   body: string;
   saveAsDraftOnly?: boolean;
+  founder?: StartupFounderRecord;
 }
 
 export async function getAllOutreach(): Promise<OutreachRecord[]> {
@@ -26,7 +32,7 @@ export async function getAllOutreach(): Promise<OutreachRecord[]> {
 export async function createOrSendOutreach(
   input: CreateTestSendInput,
 ): Promise<OutreachRecord> {
-  const founder = getFounderById(input.founderId);
+  const founder = getFounderById(input.founderId, input.founder ? [input.founder] : []);
   if (!founder) {
     throw new Error(`Founder "${input.founderId}" not found.`);
   }

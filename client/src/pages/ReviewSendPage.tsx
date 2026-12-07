@@ -101,6 +101,10 @@ export function ReviewSendPage({
 
   async function handleSaveDraft() {
     if (!match) return;
+    if (!subject.trim() || !body.trim()) {
+      setError('Please enter both Subject Line and Email Body before saving the draft.');
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {

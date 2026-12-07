@@ -33,6 +33,7 @@ outreachRouter.post('/send-test', async (req, res) => {
       subject?: string;
       body?: string;
       saveAsDraftOnly?: boolean;
+      founder?: import('@proofr/shared').StartupFounderRecord;
     };
 
     if (!body.founderId || !body.subject?.trim() || !body.body?.trim()) {
@@ -48,6 +49,7 @@ outreachRouter.post('/send-test', async (req, res) => {
       subject: body.subject,
       body: body.body,
       saveAsDraftOnly: body.saveAsDraftOnly,
+      founder: body.founder,
     });
 
     res.status(201).json({ record });

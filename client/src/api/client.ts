@@ -22,13 +22,18 @@ import {
 
 function isServerUnavailableError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : '';
+  const name = err instanceof Error ? err.name : '';
   return (
+    name === 'AbortError' ||
+    msg.includes('aborted') ||
     msg.includes('500') ||
     msg.includes('502') ||
     msg.includes('503') ||
     msg.includes('504') ||
+    msg.includes('404') ||
     msg.includes('FUNCTION_INVOCATION_FAILED') ||
-    msg.includes('Failed to fetch')
+    msg.includes('Failed to fetch') ||
+    msg.includes('not found')
   );
 }
 
@@ -380,17 +385,27 @@ export const api = {
     body: string;
     saveAsDraftOnly?: boolean;
   }) => {
+    const localFounder = getLocalFounderById(payload.founderId, getDiscoveredStartups());
     try {
       const res = await request<{ record: OutreachRecord }>('/api/outreach/send-test', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          founder: localFounder ?? undefined,
+        }),
       });
       const next = [res.record, ...getCachedOutreach().filter((r) => r.id !== res.record.id)];
       setCachedOutreach(next);
       return res;
     } catch (err) {
-      const founder = getLocalFounderById(payload.founderId, getDiscoveredStartups());
-      if (!founder || !isServerUnavailableError(err)) {
+      const founder = localFounder;
+      if (!founder) {
+        throw err;
+      }
+      if (!payload.saveAsDraftOnly && !isServerUnavailableError(err)) {
+        throw err;
+      }
+      if (!payload.subject.trim() || !payload.body.trim()) {
         throw err;
       }
 
