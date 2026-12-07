@@ -11,6 +11,7 @@ import type {
 } from '@proofr/shared';
 import {
   buildLocalEmailVerification,
+  discoverLocalFallbackStartups,
   filterLocalStartups,
   generateDraftLocally,
   getLocalFounderById,
@@ -203,22 +204,50 @@ export const api = {
       ...filterLocalStartups({}).map((s) => s.domain),
       ...getDiscoveredStartups().map((s) => s.domain),
     ];
-    const res = await request<{
-      startups: StartupFounderRecord[];
-      source: 'groq' | 'local';
-      message: string;
-    }>(
-      '/api/startups/discover',
-      {
-        method: 'POST',
-        body: JSON.stringify({ ...params, existingDomains }),
-      },
-      15000,
-    );
-    if (res.startups.length > 0) {
-      addDiscoveredStartups(res.startups);
+    try {
+      const res = await request<{
+        startups: StartupFounderRecord[];
+        source: 'groq' | 'local';
+        message: string;
+      }>(
+        '/api/startups/discover',
+        {
+          method: 'POST',
+          body: JSON.stringify({ ...params, existingDomains }),
+        },
+        15000,
+      );
+      if (res.startups.length > 0) {
+        addDiscoveredStartups(res.startups);
+        return res;
+      }
+      // If server had no GROQ_API_KEY configured, load extended local startup pool seamlessly
+      const fallback = discoverLocalFallbackStartups({ ...params, existingDomains });
+      if (fallback.length > 0) {
+        addDiscoveredStartups(fallback);
+        return {
+          startups: fallback,
+          source: 'local' as const,
+          message: `Added ${fallback.length} more Indian startups & founder emails from the extended directory.`,
+        };
+      }
+      return res;
+    } catch {
+      const fallback = discoverLocalFallbackStartups({ ...params, existingDomains });
+      if (fallback.length > 0) {
+        addDiscoveredStartups(fallback);
+        return {
+          startups: fallback,
+          source: 'local' as const,
+          message: `Added ${fallback.length} more Indian startups & founder emails from the extended directory.`,
+        };
+      }
+      return {
+        startups: [],
+        source: 'local' as const,
+        message: 'All curated + extended startups are already loaded.',
+      };
     }
-    return res;
   },
 
   getMatches: async (params?: {

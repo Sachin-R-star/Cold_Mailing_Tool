@@ -27,17 +27,28 @@ startupsRouter.get('/', (req, res) => {
 });
 
 startupsRouter.post('/discover', async (req, res) => {
-  const body = req.body as {
-    query?: string;
-    sector?: string;
-    stage?: string;
-    city?: string;
-    companySize?: string;
-    establishedYearBand?: EstablishedYearBand;
-    existingDomains?: string[];
-  };
-  const result = await discoverStartupsWithGroq(body ?? {});
-  res.json(result);
+  try {
+    const body = req.body as {
+      query?: string;
+      sector?: string;
+      stage?: string;
+      city?: string;
+      companySize?: string;
+      establishedYearBand?: EstablishedYearBand;
+      existingDomains?: string[];
+    };
+    const result = await discoverStartupsWithGroq(body ?? {});
+    res.json(result);
+  } catch (err) {
+    res.json({
+      startups: [],
+      source: 'local',
+      message:
+        err instanceof Error
+          ? `Discovery fallback active (${err.message}).`
+          : 'Discovery fallback active.',
+    });
+  }
 });
 
 startupsRouter.get('/:id', (req, res) => {
